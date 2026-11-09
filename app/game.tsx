@@ -121,8 +121,8 @@ const POWER_DURATION=180, BLINK_START=60;
 const SPAWN_INTERVAL=120, PLANE_INTERVAL=260, COIN_INTERVAL=180;
 
 // Difficulty ramps with score
-const BASE_GRAVITY   = 0.8;
-const BASE_OBS_SPEED = 1.8;
+const BASE_GRAVITY   = 0.8;   // slow fall at start
+const BASE_OBS_SPEED = 1.8;   // slow obstacles at start
 const BASE_PLANE_SPD = 3.0;
 const MAX_GRAVITY    = 2.2;
 const MAX_OBS_SPEED  = 5.5;
@@ -134,14 +134,6 @@ const COIN_UNLOCK_SCORE = 30;
 // Coin spawn interval increases at high scores (rarer)
 // At score 0-30: no coins, dense obstacles
 // At score 30+: coins appear but obstacles stay dense
-
-// Difficulty ramps with score
-const BASE_GRAVITY   = 0.8;   // slow fall at start
-const BASE_OBS_SPEED = 1.8;   // slow obstacles at start
-const BASE_PLANE_SPD = 3.0;
-const MAX_GRAVITY    = 2.2;
-const MAX_OBS_SPEED  = 5.5;
-const MAX_PLANE_SPD  = 7.0;
 
 // Cloud blanket ceiling (world Y — high in the sky = small number)
 const CLOUD_CEILING_Y = WORLD_GROUND - 3000; // 3000 units above ground
@@ -690,9 +682,10 @@ function loop(){
   if(paused) return;
   frame++;
 
-  // Smooth camera — follow bird vertically, keep bird at ~40% from top
+  // Smooth camera — follow bird vertically
+  // camY is the world Y at screen centre; subtracting H*.1 puts the bird ~60% down the screen
   if(state==='playing'){
-    const targetCamY = birdBody.position.y - H*.1; // bird stays ~40% from top
+    const targetCamY = birdBody.position.y - H*.1;
     camY += (targetCamY - camY) * 0.12; // smooth lerp
   }
 
