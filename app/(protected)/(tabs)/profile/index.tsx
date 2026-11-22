@@ -4,14 +4,23 @@ import { useQuery } from '@tanstack/react-query';
 import { getPostsByUserId } from '@/services/posts';
 import PostListItem from '@/components/PostListItem';
 import ProfileHeader from '@/components/ProfileHeader';
+import { Redirect } from 'expo-router';
 
 export default function ProfileScreen() {
   const { user } = useAuth();
 
+  // Own profile requires auth
+  if (!user) {
+    return <Redirect href="/(auth)/login" />;
+  }
+
+  return <ProfileContent userId={user.id} />;
+}
+
+function ProfileContent({ userId }: { userId: string }) {
   const { data: posts, isLoading } = useQuery({
-    queryKey: ['posts', { user_id: user?.id }],
-    queryFn: () => getPostsByUserId(user!.id),
-    enabled: !!user,
+    queryKey: ['posts', { user_id: userId }],
+    queryFn: () => getPostsByUserId(userId),
   });
 
   return (

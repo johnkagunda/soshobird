@@ -95,7 +95,7 @@ canvas{display:block;touch-action:none}
 <div id="overlay">
   <canvas id="logo" width="100" height="100" style="margin-bottom:4px"></canvas>
   <h1>SoshoBird</h1>
-  <div class="info">Tap to fly &middot; Avoid planes &amp; storms<br>Collect coins for power-up!</div>
+  <div class="info">Tap to fly &middot; Avoid planes &amp; storms<br>Eat planets for points &middot; Hit rings for a boost!</div>
   <div class="hint">Tap to start</div>
 </div>
 
@@ -117,35 +117,41 @@ const GRASS_H=42;
 const WORLD_GROUND=2000;
 const BIRD_X=W*.22, BIRD_R=20, OBS_W=54;
 const COIN_R=14;
+const RING_R=14;      // small golden ring
 const POWER_DURATION=180, BLINK_START=60;
 const SPAWN_INTERVAL=120, PLANE_INTERVAL=260, COIN_INTERVAL=180;
 
-// Difficulty ramps with score
-const BASE_GRAVITY   = 0.8;   // slow fall at start
-const BASE_OBS_SPEED = 1.8;   // slow obstacles at start
+// Difficulty ramps with score — wider range so it truly gets much faster
+const BASE_GRAVITY   = 0.8;
+const BASE_OBS_SPEED = 1.8;
 const BASE_PLANE_SPD = 3.0;
-const MAX_GRAVITY    = 2.2;
-const MAX_OBS_SPEED  = 5.5;
-const MAX_PLANE_SPD  = 7.0;
+const MAX_GRAVITY    = 3.2;   // noticeably faster fall at high scores
+const MAX_OBS_SPEED  = 9.0;   // obstacles nearly double speed
+const MAX_PLANE_SPD  = 11.0;
+
+// Speed ramp now stretches over 120 score points so the acceleration is felt progressively
+function diff(){ return Math.min(score/120, 1); }
 
 // Coins only appear after this score threshold
 const COIN_UNLOCK_SCORE = 30;
-// Obstacle spawn interval decreases as score rises (more obstacles)
-// Coin spawn interval increases at high scores (rarer)
-// At score 0-30: no coins, dense obstacles
-// At score 30+: coins appear but obstacles stay dense
 
 // Cloud blanket ceiling (world Y — high in the sky = small number)
-const CLOUD_CEILING_Y = WORLD_GROUND - 3000; // 3000 units above ground
+const CLOUD_CEILING_Y = WORLD_GROUND - 3000;
 
-// Planets start appearing above this height
-const PLANET_ALTITUDE = WORLD_GROUND - 1200; // world Y below which planets appear
+// Planets appear anywhere above this altitude AND randomly on the ground level
+const PLANET_ALTITUDE = WORLD_GROUND - 600; // broader zone so planets appear more often
 
 // Planet colour palette
 const PLANET_COLORS = ['#a855f7','#06b6d4','#f43f5e','#84cc16','#f97316','#3b82f6'];
 
-// Bird tint when it hits a planet (10 seconds = 600 frames)
-const PLANET_TINT_DURATION = 600;
+// Ring is always golden
+const RING_COLOR = '#ffd700';
+
+// Bird tint when it hits a planet (5 seconds = 300 frames)
+const PLANET_TINT_DURATION = 300;
+
+// Ring boost lasts 5 seconds at ~60 fps
+const RING_BOOST_FRAMES = 300;
 
 // ── Camera ─────────────────────────────────────────────────
 // camY is the world Y that maps to screen centre.
@@ -169,13 +175,13 @@ let best=0;
 
 // ── Per-round state ────────────────────────────────────────
 let engine,runner,birdBody;
-let obstacles=[],planes=[],coins=[],planets=[],particles=[],smokeParticles=[];
+let obstacles=[],planes=[],coins=[],planets=[],rings=[],particles=[],smokeParticles=[];
 let state='idle',score=0,frame=0,powerFrames=0,blinkOn=true,paused=false;
 let crashX=0,crashSY=0,crashFrame=0;
 let planetTintFrames=0, planetTintColor='#a855f7';
+let ringBoostFrames=0;
 
-// Difficulty factor 0→1 over first 60 score points
-function diff(){ return Math.min(score/60, 1); }
+// Difficulty factor 0→1 over first 120 score points
 function obsSpeed(){ return BASE_OBS_SPEED + (MAX_OBS_SPEED-BASE_OBS_SPEED)*diff(); }
 function planeSpeed(){ return BASE_PLANE_SPD + (MAX_PLANE_SPD-BASE_PLANE_SPD)*diff(); }
 function gravity(){ return BASE_GRAVITY + (MAX_GRAVITY-BASE_GRAVITY)*diff(); }
@@ -240,6 +246,26 @@ function playSound(type){
       g.gain.setValueAtTime(0.2,ac.currentTime);
       g.gain.exponentialRampToValueAtTime(0.001,ac.currentTime+.3);
       o.connect(g); o.start(); o.stop(ac.currentTime+.3);
+    } else if(type==='ring'){
+      // Whoosh + ascending chord
+      const buf=ac.createBuffer(1,ac.sampleRate*.18,ac.sampleRate);
+      const d=buf.getChannelData(0);
+      for(let i=0;i<d.length;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,1.5)*0.6;
+      const src=ac.createBufferSource(); src.buffer=buf;
+      const f2=ac.createBiquadFilter(); f2.type='bandpass'; f2.frequency.value=1800; f2.Q.value=2;
+      src.connect(f2); f2.connect(g);
+      g.gain.setValueAtTime(0.5,ac.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001,ac.currentTime+.18);
+      src.start(); src.stop(ac.currentTime+.18);
+      [0,0.06,0.12].forEach((t,i)=>{
+        const o2=ac.createOscillator(); o2.type='sine';
+        o2.frequency.setValueAtTime(600+i*300,ac.currentTime+t);
+        o2.frequency.exponentialRampToValueAtTime(1800+i*300,ac.currentTime+t+0.15);
+        const gn=ac.createGain(); gn.gain.setValueAtTime(0.15,ac.currentTime+t);
+        gn.gain.exponentialRampToValueAtTime(0.001,ac.currentTime+t+0.15);
+        o2.connect(gn); gn.connect(ac.destination);
+        o2.start(ac.currentTime+t); o2.stop(ac.currentTime+t+0.15);
+      });
     }
   }catch(e){}
 }
@@ -265,12 +291,14 @@ function resetEngine(){
         const other=p.bodyA.label==='bird'?p.bodyB:p.bodyA;
         if(other.label==='ground'){ crashBird(); }
         else if(other.label==='obstacle'||other.label==='plane'){
-          if(powerFrames>0){
-            burstParticles(other.position.x,other.position.y,'#f97316',18);
+          // During ring boost OR coin power-up: smash through, never die
+          if(ringBoostFrames>0||powerFrames>0){
+            burstParticles(other.position.x,other.position.y,
+              ringBoostFrames>0?RING_COLOR:'#f97316',18);
             World.remove(engine.world,other);
             obstacles=obstacles.filter(o=>o.body!==other);
             planes=planes.filter(pl=>pl.body!==other);
-            updateScore(score+2); playSound('break');
+            if(powerFrames>0){ updateScore(score+2); playSound('break'); }
           } else { die(); }
         }
       }
@@ -323,12 +351,18 @@ function spawnCoin(){
 }
 
 function spawnPlanet(){
-  // Only spawn when bird is high enough
+  // Spawn planets anywhere within the broader altitude zone
   if(birdBody.position.y > PLANET_ALTITUDE) return;
   const worldY=birdBody.position.y+(Math.random()-.5)*H*.7;
-  const r=30+Math.random()*50;
+  const r=28+Math.random()*45;
   const color=PLANET_COLORS[Math.floor(Math.random()*PLANET_COLORS.length)];
   planets.push({wx:W+r+20, wy:worldY, r, color, ring:Math.random()>.5, anim:Math.random()*Math.PI*2});
+}
+
+function spawnRing(){
+  // Small golden ring at a random height near the bird
+  const worldY=birdBody.position.y+(Math.random()-.5)*H*.65;
+  rings.push({wx:W+RING_R+30, wy:worldY, anim:0});
 }
 
 // ── Game flow ───────────────────────────────────────────────
@@ -341,9 +375,9 @@ function flap(){
 
 function startGame(){
   resetEngine();
-  obstacles=[];planes=[];coins=[];planets=[];particles=[];smokeParticles=[];
+  obstacles=[];planes=[];coins=[];planets=[];rings=[];particles=[];smokeParticles=[];
   state='playing';score=0;frame=0;powerFrames=0;blinkOn=true;crashFrame=0;paused=false;
-  planetTintFrames=0;
+  planetTintFrames=0;ringBoostFrames=0;
   camY=WORLD_GROUND/2;
   document.getElementById('overlay').classList.add('hidden');
   document.getElementById('pauseOverlay').classList.add('hidden');
@@ -449,7 +483,13 @@ function restartFromPause(){
 
 function updateScore(n){score=n;document.getElementById('score').textContent=n;}
 function updatePowerUI(){
-  document.getElementById('power').textContent=powerFrames>0?'* POWER: '+Math.ceil(powerFrames/60)+'s':'';
+  if(ringBoostFrames>0){
+    document.getElementById('power').textContent='⚡ RING BOOST: '+Math.ceil(ringBoostFrames/60)+'s';
+  } else if(powerFrames>0){
+    document.getElementById('power').textContent='★ POWER: '+Math.ceil(powerFrames/60)+'s';
+  } else {
+    document.getElementById('power').textContent='';
+  }
 }
 function collectCoin(coin){
   powerFrames=POWER_DURATION;
@@ -552,11 +592,12 @@ function drawBird(){
   else { blinkOn=true; }
   if(!blinkOn) return;
   ctx.save(); ctx.translate(bsx,bsy); ctx.rotate(angle);
-  // Glow: power=gold, planet tint=planet color, normal=none
+  // Glow: ring boost=gold shimmer, power=gold, planet tint=planet color, normal=none
   const tinted = planetTintFrames>0;
-  const birdColor = powerFrames>0 ? '#fbbf24' : tinted ? planetTintColor : '#f97316';
-  const wingColor = powerFrames>0 ? '#f59e0b' : tinted ? planetTintColor+'cc' : '#ea6c00';
-  if(powerFrames>0){ ctx.shadowColor='#fbbf24'; ctx.shadowBlur=22; }
+  const boosted = ringBoostFrames>0;
+  const birdColor = (powerFrames>0||boosted) ? '#fbbf24' : tinted ? planetTintColor : '#f97316';
+  const wingColor = (powerFrames>0||boosted) ? '#f59e0b' : tinted ? planetTintColor+'cc' : '#ea6c00';
+  if(powerFrames>0||boosted){ ctx.shadowColor='#ffd700'; ctx.shadowBlur=boosted?28:22; }
   else if(tinted){ ctx.shadowColor=planetTintColor; ctx.shadowBlur=16; }
   ctx.beginPath(); ctx.arc(0,0,BIRD_R,0,Math.PI*2);
   ctx.fillStyle=birdColor; ctx.fill();
@@ -629,6 +670,98 @@ function drawCoins(){
     ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText('*',0,1);
     ctx.restore();
   });
+}
+
+function drawRings(){
+  rings.forEach(r=>{
+    const sy=toScreen(r.wy);
+    if(sy<-RING_R*3||sy>H+RING_R*3) return;
+    r.anim+=0.07;
+    // Pulsing scale
+    const pulse=1+Math.sin(r.anim*3)*0.18;
+    const rr=RING_R*pulse;
+    ctx.save(); ctx.translate(r.wx,sy);
+
+    // Outer golden glow
+    ctx.shadowColor='#ffd700'; ctx.shadowBlur=18;
+
+    // Main ring stroke — thick, golden
+    ctx.beginPath(); ctx.arc(0,0,rr,0,Math.PI*2);
+    ctx.strokeStyle='#ffd700'; ctx.lineWidth=3.5; ctx.stroke();
+
+    // Inner bright shimmer ring
+    ctx.beginPath(); ctx.arc(0,0,rr*0.65,0,Math.PI*2);
+    ctx.strokeStyle='#fffde0cc'; ctx.lineWidth=1.5; ctx.stroke();
+
+    ctx.shadowBlur=0;
+
+    // 4 rotating sparkle dots
+    for(let i=0;i<4;i++){
+      const a=r.anim+i*(Math.PI/2);
+      const sx=Math.cos(a)*(rr+5), sy2=Math.sin(a)*(rr+5);
+      ctx.beginPath(); ctx.arc(sx,sy2,2.2,0,Math.PI*2);
+      ctx.fillStyle='#fffde0'; ctx.fill();
+    }
+
+    // Bright centre glint
+    const glintA=Math.abs(Math.sin(r.anim*2));
+    ctx.beginPath(); ctx.arc(-rr*0.3,-rr*0.3,2.5*glintA,0,Math.PI*2);
+    ctx.fillStyle='rgba(255,255,220,'+(glintA*0.9)+')'; ctx.fill();
+
+    ctx.restore();
+  });
+}
+
+// Sustained gold speed-streak overlay for the full 5-second ring boost
+function drawRingBoostEffect(){
+  if(ringBoostFrames<=0) return;
+  const t=ringBoostFrames/RING_BOOST_FRAMES; // 1→0 over 5 s
+  // Fade in briefly at start, fade out in last 60 frames
+  const fadeIn  = ringBoostFrames > RING_BOOST_FRAMES - 20 ? (RING_BOOST_FRAMES - ringBoostFrames)/20 : 1;
+  const fadeOut = ringBoostFrames < 60 ? ringBoostFrames/60 : 1;
+  const alpha   = fadeIn * fadeOut;
+
+  const bsx=birdBody.position.x, bsy=toScreen(birdBody.position.y);
+  ctx.save();
+
+  // 24 horizontal gold streaks shooting backwards, varying lengths
+  const lineCount=24;
+  for(let i=0;i<lineCount;i++){
+    // Fan in a narrow horizontal cone pointing left (behind the bird)
+    const spread=0.28;
+    const angle=Math.PI + (i/(lineCount-1) - 0.5)*spread*2;
+    // Length flickers over time for a "speed" feel
+    const flicker=0.75+0.25*Math.sin(frame*0.4+i*1.3);
+    const len=(55+((i*61)%90))*flicker;
+    const x1=bsx+Math.cos(angle)*14;
+    const y1=bsy+Math.sin(angle)*14;
+    const x2=bsx+Math.cos(angle)*(14+len);
+    const y2=bsy+Math.sin(angle)*(14+len);
+    const grad=ctx.createLinearGradient(x1,y1,x2,y2);
+    const a0=Math.round(alpha*0.90*255).toString(16).padStart(2,'0');
+    grad.addColorStop(0,'#ffd700'+a0);
+    grad.addColorStop(0.5,'#ffe04488');
+    grad.addColorStop(1,'#ffd70000');
+    ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2);
+    ctx.strokeStyle=grad;
+    ctx.lineWidth=1.4+(i%4)*0.5;
+    ctx.stroke();
+  }
+
+  // Golden radial vignette around the bird
+  const vg=ctx.createRadialGradient(bsx,bsy,BIRD_R*1.2,bsx,bsy,W*0.6);
+  vg.addColorStop(0,'rgba(255,215,0,'+(alpha*0.18)+')');
+  vg.addColorStop(1,'rgba(255,180,0,0)');
+  ctx.fillStyle=vg; ctx.fillRect(0,0,W,H);
+
+  // Countdown ring around the bird showing time left
+  const angleLeft=(ringBoostFrames/RING_BOOST_FRAMES)*Math.PI*2;
+  ctx.beginPath();
+  ctx.arc(bsx,bsy,BIRD_R+9,-Math.PI/2,-Math.PI/2+angleLeft);
+  ctx.strokeStyle='rgba(255,215,0,'+(alpha*0.85)+')';
+  ctx.lineWidth=3; ctx.stroke();
+
+  ctx.restore();
 }
 
 function drawParticles(){
@@ -710,11 +843,31 @@ function loop(){
       // Check bird collision with planet
       const dx=birdBody.position.x-p.wx, dy=birdBody.position.y-p.wy;
       if(Math.sqrt(dx*dx+dy*dy)<BIRD_R+p.r+4){
+        // Consuming a planet = +1 point
+        updateScore(score+1); playSound('score');
         planetTintFrames=PLANET_TINT_DURATION;
         planetTintColor=p.color;
-        burstParticles(p.wx,p.wy,p.color,20);
+        burstParticles(p.wx,p.wy,p.color,24);
         playSound('powerup');
         return false; // consume planet
+      }
+      return true;
+    });
+
+    // Move rings and check catapult collision
+    rings.forEach(r=>{r.wx-=spd*.55; r.anim+=0.04;});
+    rings=rings.filter(r=>{
+      if(r.wx<-RING_R-20) return false;
+      const dx=birdBody.position.x-r.wx, dy=birdBody.position.y-r.wy;
+      if(Math.sqrt(dx*dx+dy*dy)<BIRD_R+RING_R){
+        // Activate boost: nudge bird slightly forward (stays in frame), 5-second invincibility
+        const newX = Math.min(BIRD_X + 50, W * 0.52);
+        Body.setPosition(birdBody,{x: newX, y: birdBody.position.y});
+        Body.setVelocity(birdBody,{x:0, y: birdBody.velocity.y});
+        ringBoostFrames = RING_BOOST_FRAMES;
+        burstParticles(r.wx,r.wy,RING_COLOR,32);
+        playSound('ring');
+        return false;
       }
       return true;
     });
@@ -738,6 +891,13 @@ function loop(){
       if(powerFrames===0){ blinkOn=true;updatePowerUI(); engine.gravity.y=gravity(); }
     }
     if(planetTintFrames>0) planetTintFrames--;
+    if(ringBoostFrames>0){ ringBoostFrames--; updatePowerUI(); }
+    else if(ringBoostFrames===0 && frame>1) updatePowerUI();
+
+    // Gradually slide bird back to normal x after ring nudge
+    if(birdBody.position.x > BIRD_X + 2){
+      Body.setPosition(birdBody,{x: birdBody.position.x - 2.2, y: birdBody.position.y});
+    }
 
     // Dynamic spawn intervals — more obstacles early, coins only after score 30
     const obsInterval = Math.max(55, 120 - Math.floor(score/5)*4); // denser as score rises
@@ -748,8 +908,12 @@ function loop(){
     if(frame%planeInterval===0) spawnPlane();
     // Coins only unlock at score 30
     if(score>=COIN_UNLOCK_SCORE && frame%coinInterval===30) spawnCoin();
-    // Spawn planets only at altitude
-    if(frame%180===60 && birdBody.position.y<PLANET_ALTITUDE) spawnPlanet();
+    // Planets spawn at altitude — more frequently now (every 90 frames offset)
+    if(frame%90===0 && birdBody.position.y<PLANET_ALTITUDE) spawnPlanet();
+    // Rings: exactly 3 per 10 seconds (~200 frame spacing), always golden, always visible
+    if(frame%200===0) spawnRing();
+    if(frame%200===67) spawnRing();
+    if(frame%200===134) spawnRing();
 
     if(frame%120===0){ updateScore(score+1); playSound('score'); }
   }
@@ -757,9 +921,10 @@ function loop(){
   drawGround();
   drawCloudCeiling();
   drawPlanets();
-  drawObstacles(); drawPlanes(); drawCoins();
+  drawObstacles(); drawPlanes(); drawCoins(); drawRings();
   drawSmoke(); drawParticles();
   drawBird(); drawCrash();
+  drawRingBoostEffect(); // drawn on top of everything for full effect
 }
 
 // ── Input ──────────────────────────────────────────────────

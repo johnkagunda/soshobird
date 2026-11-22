@@ -1,20 +1,26 @@
 /**
  * GamePostCard — pinned at the top of the home feed.
  * Looks like a real post but tapping it opens the game.
- * Users can like it and tap the comment icon to see comments/leaderboard feel.
+ * Like requires auth; tapping redirects to login if not signed in.
  */
 import { View, Text, Pressable, Image, StyleSheet } from 'react-native';
 import { Ionicons, Feather } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { useState } from 'react';
+import { useAuth } from '@/providers/AuthProvider';
 
 const ORANGE = '#f97316';
 
 export default function GamePostCard() {
+  const { user } = useAuth();
   const [liked, setLiked] = useState(false);
   const [likeCount, setLikeCount] = useState(142);
 
   const handleLike = () => {
+    if (!user) {
+      router.push('/(auth)/login');
+      return;
+    }
     setLiked(v => !v);
     setLikeCount(c => liked ? c - 1 : c + 1);
   };

@@ -70,6 +70,24 @@ export default function PostListItem({
       queryClient.invalidateQueries({ queryKey: ['posts', post.id] });
     },
   });
+
+  const handleLikePress = (e: { stopPropagation: () => void }) => {
+    e.stopPropagation();
+    if (!user) {
+      router.push('/(auth)/login');
+      return;
+    }
+    toggleLike();
+  };
+
+  const handleCommentPress = (e: { stopPropagation: () => void }) => {
+    e.stopPropagation();
+    if (!user) {
+      router.push('/(auth)/login');
+      return;
+    }
+    onReplyPress ? onReplyPress() : router.push(`/posts/${post.id}`);
+  };
   const isOwnPost = user?.id === post.user_id;
 
   const goToProfile = (e: { stopPropagation: () => void }) => {
@@ -185,7 +203,7 @@ export default function PostListItem({
           <Pressable
             className="flex-row items-center gap-1"
             disabled={isPending}
-            onPress={(e) => { e.stopPropagation(); toggleLike(); }}
+            onPress={handleLikePress}
           >
             <Ionicons
               name={displayLiked ? 'heart' : 'heart-outline'}
@@ -197,7 +215,7 @@ export default function PostListItem({
 
           <Pressable
             className="flex-row items-center gap-1"
-            onPress={(e) => { e.stopPropagation(); onReplyPress ? onReplyPress() : router.push(`/posts/${post.id}`); }}
+            onPress={handleCommentPress}
           >
             <Ionicons name="chatbubble-outline" size={19} color="#6b7280" />
             <Text className="text-neutral-400 text-xs">

@@ -6,6 +6,7 @@ import { useAuth } from '@/providers/AuthProvider';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import SupabaseImage from './SupabaseImage';
 import { createPost } from '@/services/posts';
+import { router } from 'expo-router';
 
 export type PostReplyInputRef = { focus: () => void };
 
@@ -47,6 +48,12 @@ const PostReplyInput = forwardRef<PostReplyInputRef, {
     });
 
     const canSubmit = text.trim().length > 0 && !isPending;
+
+    const handleInputFocus = () => {
+      if (!user) {
+        router.push('/(auth)/login');
+      }
+    };
     const placeholder = replyTo
       ? `Replying to @${replyTo.username}...`
       : 'Write a reply...';
@@ -84,11 +91,18 @@ const PostReplyInput = forwardRef<PostReplyInputRef, {
               placeholder={placeholder}
               placeholderTextColor="#6b7280"
               multiline
+              onFocus={handleInputFocus}
               style={{ color: '#fff', fontSize: 15, textAlignVertical: 'top', maxHeight: 100 }}
             />
           </View>
           <Pressable
-            onPress={() => mutate()}
+          onPress={() => {
+            if (!user) {
+              router.push('/(auth)/login');
+              return;
+            }
+            mutate();
+          }}
             disabled={!canSubmit}
             style={{ marginTop: 6 }}
           >

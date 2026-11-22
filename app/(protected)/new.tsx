@@ -15,7 +15,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuth } from '@/providers/AuthProvider';
 import { Entypo, Ionicons } from '@expo/vector-icons';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { router } from 'expo-router';
+import { router, Redirect } from 'expo-router';
 import { createPost } from '@/services/posts';
 import * as ImagePicker from 'expo-image-picker';
 import SupabaseImage from '@/components/SupabaseImage';
@@ -28,9 +28,25 @@ async function uriToArrayBuffer(uri: string): Promise<ArrayBuffer> {
 }
 
 export default function NewPostScreen() {
+  const { user, profile } = useAuth();
+
+  // Posting requires auth — redirect to login if not signed in
+  if (!user) {
+    return <Redirect href="/(auth)/login" />;
+  }
+
+  return <NewPostContent user={user} profile={profile} />;
+}
+
+function NewPostContent({
+  user,
+  profile,
+}: {
+  user: NonNullable<ReturnType<typeof useAuth>['user']>;
+  profile: ReturnType<typeof useAuth>['profile'];
+}) {
   const [text, setText] = useState('');
   const [image, setImage] = useState<ImagePicker.ImagePickerAsset | null>(null);
-  const { user, profile } = useAuth();
   const queryClient = useQueryClient();
 
   const uploadImage = async (): Promise<string | undefined> => {
@@ -39,7 +55,7 @@ export default function NewPostScreen() {
       const mimeType = image.mimeType ?? 'image/jpeg';
       // Derive extension from mimeType — blob: URIs don't have file extensions
       const fileExt = mimeType.split('/')[1]?.replace('jpeg', 'jpg') ?? 'jpg';
-      const path = `${user!.id}/${Date.now()}.${fileExt}`;
+      const path = `${user.id}/${Date.now()}.${fileExt}`;
 
     const arrayBuffer = await uriToArrayBuffer(image.uri);
 
@@ -56,7 +72,6 @@ export default function NewPostScreen() {
 
   const { mutate, isPending, error } = useMutation({
     mutationFn: async () => {
-      if (!user) throw new Error('Not authenticated');
       const imagePath = image ? await uploadImage() : undefined;
       return createPost({
         content: text.trim(),

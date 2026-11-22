@@ -12,7 +12,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useEffect, useRef } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { router } from 'expo-router';
+import { router, Redirect } from 'expo-router';
 import dayjs from 'dayjs';
 import relativeTime from 'dayjs/plugin/relativeTime';
 
@@ -29,16 +29,27 @@ import { useNotificationBanner } from '@/components/NotificationBanner';
 dayjs.extend(relativeTime);
 
 export default function NotificationsScreen() {
+  const { user } = useAuth();
+
+  // Notifications are personal — require auth
+  if (!user) {
+    return <Redirect href="/(auth)/login" />;
+  }
+
+  return <NotificationsContent userId={user.id} />;
+}
+
+function NotificationsContent({ userId }: { userId: string }) {
   const insets = useSafeAreaInsets();
   const { user } = useAuth();
   const { showBanner } = useNotificationBanner();
 
-  const goToProfile = (userId: string, username: string) => {
-    if (userId === user?.id) {
+  const goToProfile = (uId: string, username: string) => {
+    if (uId === user?.id) {
       router.push('/(protected)/(tabs)/profile');
     } else {
       router.push(
-        `/(protected)/(tabs)/profile/${userId}?username=${encodeURIComponent(username)}`
+        `/(protected)/(tabs)/profile/${uId}?username=${encodeURIComponent(username)}`
       );
     }
   };
@@ -54,12 +65,12 @@ export default function NotificationsScreen() {
     isRefetching,
   } = useQuery({
     queryKey: ['notifications'],
-    queryFn: () => fetchNotifications(user!.id),
-    enabled: !!user,
+    queryFn: () => fetchNotifications(userId),
+    enabled: true,
   });
 
   const { mutate: markAllRead } = useMutation({
-    mutationFn: () => markAllNotificationsAsRead(user!.id),
+    mutationFn: () => markAllNotificationsAsRead(userId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['notifications'] });
     },

@@ -1,14 +1,10 @@
 import React from 'react'
-import { Stack, Redirect } from 'expo-router'
-import { useAuth } from '@/providers/AuthProvider'
+import { Stack } from 'expo-router'
 
 export default function ProtectedLayout() {
-  const { isAuthenticated } = useAuth()
-
-  if (!isAuthenticated) {
-    return <Redirect href='/(auth)/login' />
-  }
-
+  // No global auth redirect here — unauthenticated users can browse the feed
+  // and play games. Auth is enforced per-action (like, comment, post) and on
+  // screens that are inherently personal (new post, notifications, own profile).
   return (
     <Stack>
       <Stack.Screen
