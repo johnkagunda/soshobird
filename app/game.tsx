@@ -95,7 +95,7 @@ canvas{display:block;touch-action:none}
 <div id="overlay">
   <canvas id="logo" width="100" height="100" style="margin-bottom:4px"></canvas>
   <h1>SoshoBird</h1>
-  <div class="info">Tap to fly &middot; Avoid planes &amp; storms<br>Eat planets for points &middot; Hit rings for a boost!</div>
+  <div class="info">Tap to fly &middot; Avoid planes &amp; storms<br>Touch planets for points &middot; Hit rings for a boost!</div>
   <div class="hint">Tap to start</div>
 </div>
 
@@ -915,7 +915,6 @@ function loop(){
     if(frame%200===67) spawnRing();
     if(frame%200===134) spawnRing();
 
-    if(frame%120===0){ updateScore(score+1); playSound('score'); }
   }
 
   drawGround();
