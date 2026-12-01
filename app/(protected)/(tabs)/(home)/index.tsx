@@ -58,6 +58,13 @@ export default function HomeScreen() {
         </View>
         <View style={{ flex: 1, alignItems: 'flex-end', flexDirection: 'row', justifyContent: 'flex-end', gap: 8 }}>
           <Pressable
+            onPress={() => router.push('/soshoot-lobby')}
+            hitSlop={10}
+            style={{ padding: 4 }}
+          >
+            <Ionicons name="skull-outline" size={22} color="#7c3aed" />
+          </Pressable>
+          <Pressable
             onPress={() => router.push('/game')}
             hitSlop={10}
             style={{ padding: 4 }}

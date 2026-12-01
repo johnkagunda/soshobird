@@ -59,6 +59,20 @@ function RootStack() {
           animation: 'slide_from_bottom',
         }}
       />
+      <Stack.Screen
+        name="soshoot-lobby"
+        options={{
+          headerShown: false,
+          animation: 'slide_from_bottom',
+        }}
+      />
+      <Stack.Screen
+        name="soshoot"
+        options={{
+          headerShown: false,
+          animation: 'slide_from_bottom',
+        }}
+      />
       <Stack.Screen name="+not-found" />
     </Stack>
   );

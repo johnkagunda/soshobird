@@ -125,6 +125,89 @@ function GameCard() {
   );
 }
 
+function SoShootCard() {
+  return (
+    <Pressable
+      onPress={() => router.push('/soshoot-lobby')}
+      style={({ pressed }) => ({
+        marginHorizontal: 8,
+        marginBottom: 12,
+        borderRadius: 18,
+        overflow: 'hidden',
+        backgroundColor: '#0a0014',
+        borderWidth: 1.5,
+        borderColor: '#7c3aed',
+        opacity: pressed ? 0.88 : 1,
+      })}
+    >
+      <View style={{
+        height: 110,
+        backgroundColor: '#14161d',
+        flexDirection: 'row',
+        alignItems: 'center',
+        paddingHorizontal: 20,
+        gap: 16,
+      }}>
+        {/* Icon */}
+        <View style={{
+          width: 64, height: 64, borderRadius: 32,
+          backgroundColor: '#7c3aed',
+          alignItems: 'center', justifyContent: 'center',
+          shadowColor: '#7c3aed', shadowOpacity: 0.7,
+          shadowRadius: 12, elevation: 8,
+        }}>
+          <Ionicons name="skull-outline" size={34} color="#fff" />
+        </View>
+
+        {/* Text */}
+        <View style={{ flex: 1 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 4 }}>
+            <Text style={{ color: '#fff', fontSize: 18, fontWeight: '900', letterSpacing: -0.3 }}>
+              Strike Force
+            </Text>
+            <View style={{
+              backgroundColor: '#7c3aed',
+              borderRadius: 6,
+              paddingHorizontal: 7,
+              paddingVertical: 2,
+            }}>
+              <Text style={{ color: '#fff', fontSize: 10, fontWeight: '800' }}>MULTIPLAYER</Text>
+            </View>
+          </View>
+          <Text style={{ color: '#9ca3af', fontSize: 13, lineHeight: 18 }}>
+            3D shooter · Up to 8 players{'\n'}Create or join a live room!
+          </Text>
+        </View>
+
+        {/* Arrow */}
+        <View style={{
+          width: 40, height: 40, borderRadius: 20,
+          backgroundColor: '#7c3aed',
+          alignItems: 'center', justifyContent: 'center',
+        }}>
+          <Ionicons name="people" size={18} color="#fff" />
+        </View>
+      </View>
+
+      {/* Bottom strip */}
+      <View style={{
+        backgroundColor: '#7c3aed',
+        paddingVertical: 6,
+        paddingHorizontal: 20,
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: 6,
+      }}>
+        <Ionicons name="wifi-outline" size={14} color="#fff" />
+        <Text style={{ color: '#fff', fontSize: 12, fontWeight: '700' }}>
+          Live multiplayer — tap to browse rooms
+        </Text>
+      </View>
+    </Pressable>
+  );
+}
+
 export default function DiscoverScreen() {
   const insets = useSafeAreaInsets();
   const lastY = useRef(0);
@@ -248,6 +331,9 @@ export default function DiscoverScreen() {
 
       {/* Game banner */}
       <GameCard />
+
+      {/* SoShoot multiplayer banner */}
+      <SoShootCard />
 
       {/* 2-column grid */}
       {isLoading ? (
