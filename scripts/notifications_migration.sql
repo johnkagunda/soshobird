@@ -1,7 +1,4 @@
--- ============================================================
--- SoshoBird — Notifications table + triggers  (safe to re-run)
--- Paste into Supabase SQL Editor → Run
--- ============================================================
+
 
 -- 1. Create notifications table
 create table if not exists public.notifications (

@@ -1,0 +1,9 @@
+# Cloudflare Pages configuration
+# Docs: https://developers.cloudflare.com/pages/
+
+name = "soshobird"
+compatibility_date = "2024-01-01"
+
+# Pages build settings
+[site]
+bucket = "./dist"
