@@ -9,6 +9,8 @@
     "ios": "expo run:ios",
     "web": "expo start --web",
     "build:web": "expo export --platform web",
+    "deploy": "powershell -ExecutionPolicy Bypass -File deploy.ps1",
+    "ship": "powershell -ExecutionPolicy Bypass -File ship.ps1",
     "lint": "expo lint"
   },
   "dependencies": {

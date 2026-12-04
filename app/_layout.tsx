@@ -7,6 +7,12 @@ import NotificationsProvider from '@/providers/NotificationsProvider';
 import { View, Platform, StyleSheet } from 'react-native';
 import { RootSiblingParent } from 'react-native-root-siblings';
 import { NotificationBannerProvider } from '@/components/NotificationBanner';
+import { useFonts } from 'expo-font';
+import { useEffect } from 'react';
+import * as SplashScreen from 'expo-splash-screen';
+import Ionicons from '@expo/vector-icons/Ionicons';
+
+SplashScreen.preventAutoHideAsync();
 
 const queryClient = new QueryClient();
 
@@ -21,6 +27,16 @@ const myTheme = {
 };
 
 export default function RootLayout() {
+  const [fontsLoaded] = useFonts({
+    ...Ionicons.font,
+  });
+
+  useEffect(() => {
+    if (fontsLoaded) SplashScreen.hideAsync();
+  }, [fontsLoaded]);
+
+  if (!fontsLoaded) return null;
+
   return (
     <RootSiblingParent>
       <ThemeProvider value={myTheme}>

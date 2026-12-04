@@ -1,7 +1,7 @@
 # Cloudflare Pages — build configuration
-# This file is read by Cloudflare Pages automatically.
-# Do NOT add a [site] block or a deploy command here.
+# Do NOT add vars here — secrets must stay in the Cloudflare dashboard
+# under Settings > Variables and secrets, never in this file.
 
-name = "soshobird"
+name = "soshobird-app"
 compatibility_date = "2024-01-01"
 pages_build_output_dir = "dist"
