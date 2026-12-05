@@ -17,6 +17,19 @@ export const fetchPosts = async () => {
   return data;
 };
 
+/** Fetch posts ordered by view count — most-read first */
+export const fetchTrendingPosts = async (limit = 20) => {
+  const { data } = await supabase
+    .from('posts')
+    .select('*, user:profiles(*)')
+    .is('parent_id', null)
+    .order('views_count', { ascending: false })
+    .order('created_at', { ascending: false })
+    .limit(limit)
+    .throwOnError();
+  return data;
+};
+
 export const createPost = async (newPost: PostInput) => {
   const { data } = await supabase
     .from('posts')

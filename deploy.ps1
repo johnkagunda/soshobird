@@ -14,6 +14,6 @@ if ($LASTEXITCODE -ne 0) {
 }
 
 Write-Host "Deploying..." -ForegroundColor Cyan
-npx wrangler@latest pages deploy dist --project-name=soshobird-app
+npx wrangler@latest pages deploy dist --project-name=kagundaflash
 
 Write-Host "Done!" -ForegroundColor Green

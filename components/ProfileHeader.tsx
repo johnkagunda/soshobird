@@ -1,10 +1,11 @@
 import { useQuery } from '@tanstack/react-query';
 import { getProfileById } from '@/services/profile';
-import { View, Text, ActivityIndicator, Pressable, Share } from 'react-native';
+import { View, Text, ActivityIndicator, Pressable, Share, StyleSheet } from 'react-native';
 import { useAuth } from '@/providers/AuthProvider';
 import { Link, router } from 'expo-router';
 import SupabaseImage from './SupabaseImage';
 import { Feather, Ionicons } from '@expo/vector-icons';
+import { supabase } from '@/lib/supabase';
 
 export default function ProfileHeader() {
   const { user } = useAuth();
@@ -24,6 +25,11 @@ export default function ProfileHeader() {
     } catch (_) {}
   };
 
+  const handleLogout = async () => {
+    await supabase.auth.signOut();
+    router.replace('/(auth)/login');
+  };
+
   return (
     <View className="bg-surface px-4 pt-6 pb-4">
       {/* Avatar + buttons */}
@@ -40,6 +46,13 @@ export default function ProfileHeader() {
               <Text className="text-white font-semibold text-sm">Edit Profile</Text>
             </Pressable>
           </Link>
+          <Pressable
+            onPress={handleLogout}
+            style={ph.logoutBtn}
+          >
+            <Feather name="log-out" size={15} color="#ef4444" />
+            <Text style={ph.logoutText}>Logout</Text>
+          </Pressable>
         </View>
       </View>
 
@@ -93,30 +106,6 @@ export default function ProfileHeader() {
         )}
       </View>
 
-      {/* Followers / Following — tappable */}
-      <View className="flex-row gap-6 mt-3">
-        <Pressable
-          onPress={() =>
-            router.push(`/(protected)/(tabs)/profile/${user?.id}/followers`)
-          }
-        >
-          <Text className="text-white font-bold text-sm">
-            {profile?.followers_count ?? 0}{' '}
-            <Text className="text-brand font-normal">Followers</Text>
-          </Text>
-        </Pressable>
-        <Pressable
-          onPress={() =>
-            router.push(`/(protected)/(tabs)/profile/${user?.id}/following`)
-          }
-        >
-          <Text className="text-white font-bold text-sm">
-            {profile?.following_count ?? 0}{' '}
-            <Text className="text-brand font-normal">Following</Text>
-          </Text>
-        </Pressable>
-      </View>
-
       {/* Share profile */}
       <Pressable
         onPress={handleShareProfile}
@@ -129,3 +118,22 @@ export default function ProfileHeader() {
     </View>
   );
 }
+
+const ph = StyleSheet.create({
+  logoutBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: 20,
+    backgroundColor: 'rgba(239,68,68,0.1)',
+    borderWidth: 1,
+    borderColor: 'rgba(239,68,68,0.3)',
+  },
+  logoutText: {
+    color: '#ef4444',
+    fontWeight: '600',
+    fontSize: 13,
+  },
+});

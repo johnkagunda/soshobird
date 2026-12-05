@@ -1,35 +1,25 @@
 import '../globals.css';
 import { Stack } from 'expo-router';
-import { ThemeProvider, DarkTheme } from '@react-navigation/native';
+import { ThemeProvider as NavThemeProvider, DarkTheme, DefaultTheme } from '@react-navigation/native';
 import { AuthProvider } from '@/providers/AuthProvider';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import NotificationsProvider from '@/providers/NotificationsProvider';
-import { View, Platform, StyleSheet } from 'react-native';
+import { View, Platform, StyleSheet, useWindowDimensions } from 'react-native';
 import { RootSiblingParent } from 'react-native-root-siblings';
 import { NotificationBannerProvider } from '@/components/NotificationBanner';
 import { useFonts } from 'expo-font';
 import { useEffect } from 'react';
 import * as SplashScreen from 'expo-splash-screen';
 import Ionicons from '@expo/vector-icons/Ionicons';
+import DesktopLayout from '@/components/DesktopLayout';
+import { ThemeProvider, useTheme } from '@/providers/ThemeProvider';
 
 SplashScreen.preventAutoHideAsync();
 
 const queryClient = new QueryClient();
 
-const myTheme = {
-  ...DarkTheme,
-  colors: {
-    ...DarkTheme.colors,
-    primary: 'white',
-    card: '#101010',
-    background: '#101010',
-  },
-};
-
 export default function RootLayout() {
-  const [fontsLoaded] = useFonts({
-    ...Ionicons.font,
-  });
+  const [fontsLoaded] = useFonts({ ...Ionicons.font });
 
   useEffect(() => {
     if (fontsLoaded) SplashScreen.hideAsync();
@@ -39,27 +29,61 @@ export default function RootLayout() {
 
   return (
     <RootSiblingParent>
-      <ThemeProvider value={myTheme}>
-        <QueryClientProvider client={queryClient}>
-          <AuthProvider>
-            <NotificationBannerProvider>
-              <NotificationsProvider>
-                {Platform.OS === 'web' ? (
-                  <View style={styles.webOuter}>
-                    <View style={styles.webInner}>
-                      <RootStack />
-                    </View>
-                  </View>
-                ) : (
-                  <RootStack />
-                )}
-              </NotificationsProvider>
-            </NotificationBannerProvider>
-          </AuthProvider>
-        </QueryClientProvider>
+      <ThemeProvider>
+        <AppShellWithTheme />
       </ThemeProvider>
     </RootSiblingParent>
   );
+}
+
+function AppShellWithTheme() {
+  const { isDark, colors } = useTheme();
+
+  const navTheme = isDark
+    ? { ...DarkTheme, colors: { ...DarkTheme.colors, primary: colors.accent, card: colors.bg2, background: colors.bg } }
+    : { ...DefaultTheme, colors: { ...DefaultTheme.colors, primary: colors.accent, card: colors.card, background: colors.bg } };
+
+  return (
+    <NavThemeProvider value={navTheme}>
+      <QueryClientProvider client={queryClient}>
+        <AuthProvider>
+          <NotificationBannerProvider>
+            <NotificationsProvider>
+              <AppShell />
+            </NotificationsProvider>
+          </NotificationBannerProvider>
+        </AuthProvider>
+      </QueryClientProvider>
+    </NavThemeProvider>
+  );
+}
+
+function AppShell() {
+  const { width } = useWindowDimensions();
+  const { colors } = useTheme();
+  const isDesktop = Platform.OS === 'web' && width >= 768;
+
+  if (isDesktop) {
+    return (
+      <View style={[styles.desktopRoot, { backgroundColor: colors.bg }]}>
+        <DesktopLayout>
+          <RootStack />
+        </DesktopLayout>
+      </View>
+    );
+  }
+
+  if (Platform.OS === 'web') {
+    return (
+      <View style={styles.webOuter}>
+        <View style={[styles.webInner, { backgroundColor: colors.bg }]}>
+          <RootStack />
+        </View>
+      </View>
+    );
+  }
+
+  return <RootStack />;
 }
 
 function RootStack() {
@@ -68,33 +92,16 @@ function RootStack() {
       <Stack.Screen name="(auth)" />
       <Stack.Screen name="(protected)" />
       <Stack.Screen name="auth" />
-      <Stack.Screen
-        name="game"
-        options={{
-          headerShown: false,
-          animation: 'slide_from_bottom',
-        }}
-      />
-      <Stack.Screen
-        name="soshoot-lobby"
-        options={{
-          headerShown: false,
-          animation: 'slide_from_bottom',
-        }}
-      />
-      <Stack.Screen
-        name="soshoot"
-        options={{
-          headerShown: false,
-          animation: 'slide_from_bottom',
-        }}
-      />
       <Stack.Screen name="+not-found" />
     </Stack>
   );
 }
 
 const styles = StyleSheet.create({
+  desktopRoot: {
+    flex: 1,
+    backgroundColor: '#0a0a0a',
+  },
   webOuter: {
     flex: 1,
     backgroundColor: '#000',
@@ -105,9 +112,5 @@ const styles = StyleSheet.create({
     width: '100%',
     maxWidth: 430,
     backgroundColor: '#0f0f0f',
-    shadowColor: '#f97316',
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.15,
-    shadowRadius: 40,
   },
 });

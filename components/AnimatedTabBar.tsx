@@ -1,8 +1,9 @@
-import { Animated, Pressable, View, StyleSheet, Platform } from 'react-native';
+import { Animated, Pressable, View, StyleSheet, Platform, useWindowDimensions } from 'react-native';
 import { BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import { Feather } from '@expo/vector-icons';
 import { useRef, useCallback } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import MobileMenu from './MobileMenu';
 
 // Exported so screens can call it to hide/show the tab bar
 let _hideTabBar: (() => void) | null = null;
@@ -16,6 +17,10 @@ const TAB_HEIGHT = 56;
 export default function AnimatedTabBar({ state, descriptors, navigation }: BottomTabBarProps) {
   const insets = useSafeAreaInsets();
   const translateY = useRef(new Animated.Value(0)).current;
+  const { width } = useWindowDimensions();
+
+  // Hide entirely on desktop web (sidebar nav takes over)
+  if (Platform.OS === 'web' && width >= 768) return null;
 
   // Register hide/show globally
   _hideTabBar = useCallback(() => {
@@ -37,8 +42,8 @@ export default function AnimatedTabBar({ state, descriptors, navigation }: Botto
   const icons: Record<string, keyof typeof Feather.glyphMap> = {
     '(home)':      'home',
     discover:      'compass',
-    plus:          'plus',
-    notifications: 'heart',
+    plus:          'edit',
+    notifications: 'bell',
     profile:       'user',
   };
 
@@ -84,6 +89,10 @@ export default function AnimatedTabBar({ state, descriptors, navigation }: Botto
           </Pressable>
         );
       })}
+      {/* Hamburger menu — always at the right end of the tab bar */}
+      <View style={styles.tab}>
+        <MobileMenu />
+      </View>
     </Animated.View>
   );
 }

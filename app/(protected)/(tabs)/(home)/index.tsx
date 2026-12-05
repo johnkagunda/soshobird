@@ -1,6 +1,6 @@
 import {
-  ActivityIndicator, FlatList, Image, Pressable, Text, View, NativeSyntheticEvent,
-  NativeScrollEvent,
+  ActivityIndicator, FlatList, Pressable, Text, View,
+  NativeSyntheticEvent, NativeScrollEvent, StyleSheet,
 } from 'react-native';
 import PostListItem from '@/components/PostListItem';
 import { useQuery } from '@tanstack/react-query';
@@ -26,59 +26,28 @@ export default function HomeScreen() {
   const handleScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
     const currentY = e.nativeEvent.contentOffset.y;
     const diff = currentY - lastScrollY.current;
-
     if (diff > SCROLL_THRESHOLD && isTabBarVisible.current) {
-      // Scrolling down — hide tab bar
       isTabBarVisible.current = false;
       hideTabBar();
     } else if (diff < -SCROLL_THRESHOLD && !isTabBarVisible.current) {
-      // Scrolling up — show tab bar
       isTabBarVisible.current = true;
       showTabBar();
     }
-
     lastScrollY.current = currentY;
   };
 
   return (
     <View style={{ flex: 1, backgroundColor: '#0f0f0f' }}>
-      {/* Compact header */}
-      <View style={{
-        flexDirection: 'row', alignItems: 'center',
-        paddingHorizontal: 16, paddingTop: insets.top + 12, paddingBottom: 8,
-        backgroundColor: '#0f0f0f',
-      }}>
-        <View style={{ flex: 1 }} />
-        <View style={{ flex: 1, alignItems: 'center' }}>
-          <Image
-            source={require('@/assets/images/icon.png')}
-            style={{ width: 30, height: 30, borderRadius: 15 }}
-            resizeMode="contain"
-          />
-        </View>
-        <View style={{ flex: 1, alignItems: 'flex-end', flexDirection: 'row', justifyContent: 'flex-end', gap: 8 }}>
-          <Pressable
-            onPress={() => router.push('/soshoot-lobby')}
-            hitSlop={10}
-            style={{ padding: 4 }}
-          >
-            <Ionicons name="skull-outline" size={22} color="#7c3aed" />
-          </Pressable>
-          <Pressable
-            onPress={() => router.push('/game')}
-            hitSlop={10}
-            style={{ padding: 4 }}
-          >
-            <Ionicons name="game-controller-outline" size={22} color="#f97316" />
-          </Pressable>
-          <Pressable
-            onPress={() => router.push('/(protected)/(tabs)/(home)/search')}
-            hitSlop={10}
-            style={{ padding: 4 }}
-          >
-            <Ionicons name="search-outline" size={22} color="#fff" />
-          </Pressable>
-        </View>
+      {/* Header */}
+      <View style={[styles.header, { paddingTop: insets.top + 12 }]}>
+        <Text style={styles.logo}>KagundaFlash</Text>
+        <Pressable
+          onPress={() => router.push('/(protected)/(tabs)/(home)/search')}
+          hitSlop={10}
+          style={{ padding: 4 }}
+        >
+          <Ionicons name="search-outline" size={22} color="#fff" />
+        </Pressable>
       </View>
 
       {/* Feed */}
@@ -86,7 +55,7 @@ export default function HomeScreen() {
         <ActivityIndicator color="#f97316" style={{ marginTop: 40 }} />
       ) : error ? (
         <Text style={{ color: '#ef4444', textAlign: 'center', marginTop: 40 }}>
-          {error.message}
+          {(error as Error).message}
         </Text>
       ) : (
         <FlatList
@@ -100,12 +69,32 @@ export default function HomeScreen() {
           scrollEventThrottle={16}
           contentContainerStyle={{ paddingBottom: 100 }}
           ListEmptyComponent={() => (
-            <Text style={{ color: '#6b7280', textAlign: 'center', marginTop: 40 }}>
-              No posts yet.
-            </Text>
+            <View style={{ alignItems: 'center', marginTop: 60, gap: 10 }}>
+              <Ionicons name="newspaper-outline" size={52} color="#2a2a2a" />
+              <Text style={{ color: '#6b7280', fontSize: 15 }}>No stories yet.</Text>
+            </View>
           )}
         />
       )}
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 16,
+    paddingBottom: 10,
+    backgroundColor: '#0f0f0f',
+    borderBottomWidth: 1,
+    borderBottomColor: '#1a1a1a',
+  },
+  logo: {
+    color: '#f97316',
+    fontSize: 22,
+    fontWeight: '900',
+    letterSpacing: -0.5,
+  },
+});

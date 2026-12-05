@@ -19,6 +19,6 @@ $env:EXPO_PUBLIC_SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc
 npx expo export --platform web
 
 Write-Host "=== 3. Deploy ===" -ForegroundColor Cyan
-npx wrangler@latest pages deploy dist --project-name=soshobird-app
+npx wrangler@latest pages deploy dist --project-name=kagundaflash
 
 Write-Host "=== Done! Site is live ===" -ForegroundColor Green

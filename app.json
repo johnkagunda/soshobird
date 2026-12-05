@@ -1,12 +1,12 @@
 {
   "expo": {
-    "name": "SoshoBird",
-    "slug": "threads",
+    "name": "KagundaFlash",
+    "slug": "kagundaflash",
     "owner": "johnkagunda",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "soshobird",
+    "scheme": "kagundaflash",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "ios": {

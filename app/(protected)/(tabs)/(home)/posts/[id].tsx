@@ -9,6 +9,7 @@ import CommentThread from '@/components/CommentThread';
 import PostListItem from '@/components/PostListItem';
 import { useRef, useState, useCallback, useMemo, useEffect } from 'react';
 import { hideTabBar, showTabBar } from '@/components/AnimatedTabBar';
+import { recordView } from '@/services/views';
 
 export default function PostDetailsScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -29,6 +30,11 @@ export default function PostDetailsScreen() {
     hideTabBar();
     return () => showTabBar();
   }, []);
+
+  // Record an 'open' view once per mount (deduplicated per session/hour in DB)
+  useEffect(() => {
+    if (id) recordView(id, 'open');
+  }, [id]);
 
   const {
     data: post,

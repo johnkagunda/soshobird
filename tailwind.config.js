@@ -6,14 +6,14 @@ module.exports = {
     extend: {
       colors: {
         brand: {
-          DEFAULT: '#f97316', // orange-500
-          light:   '#fb923c', // orange-400
-          dark:    '#ea580c', // orange-600
+          DEFAULT: '#f5c518', // yellow accent
+          light:   '#f7d44c',
+          dark:    '#d4a800',
         },
         surface: {
-          DEFAULT: '#0f0f0f', // near-black background
-          raised:  '#1a1a1a', // slightly lighter cards
-          border:  '#2a2a2a', // subtle borders
+          DEFAULT: '#0f0f0f',
+          raised:  '#1a1a1a',
+          border:  '#2a2a2a',
         },
       },
     },
