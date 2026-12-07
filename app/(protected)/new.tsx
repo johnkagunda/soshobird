@@ -35,7 +35,7 @@ export default function NewPostScreen() {
   if (user.email !== ADMIN_EMAIL) {
     return (
       <View style={styles.blocked}>
-        <Ionicons name="lock-closed-outline" size={52} color="#f97316" />
+        <Ionicons name="lock-closed-outline" size={52} color="#f5c518" />
         <Text style={styles.blockedTitle}>Admin only</Text>
         <Text style={styles.blockedSub}>Only the site admin can publish stories.</Text>
         <Pressable style={styles.backBtn} onPress={() => router.back()}>
@@ -150,7 +150,7 @@ function BlogPostEditor({ user }: { user: NonNullable<ReturnType<typeof useAuth>
 
           {/* Topic picker */}
           <Pressable style={styles.topicRow} onPress={() => setShowTopics(v => !v)}>
-            <Ionicons name="pricetag-outline" size={16} color="#f97316" />
+            <Ionicons name="pricetag-outline" size={16} color="#f5c518" />
             <Text style={[styles.topicText, !topic && { color: '#6b7280' }]}>
               {topic || 'Select a topic…'}
             </Text>
@@ -207,7 +207,7 @@ function BlogPostEditor({ user }: { user: NonNullable<ReturnType<typeof useAuth>
           {/* Toolbar */}
           <View style={styles.toolbar}>
             <Pressable style={styles.toolBtn} onPress={pickImage}>
-              <Entypo name="images" size={20} color="#f97316" />
+              <Entypo name="images" size={20} color="#f5c518" />
               <Text style={styles.toolBtnText}>{image ? 'Change cover' : 'Add cover image'}</Text>
             </Pressable>
           </View>
@@ -221,29 +221,29 @@ const styles = StyleSheet.create({
   blocked: { flex: 1, backgroundColor: '#0f0f0f', alignItems: 'center', justifyContent: 'center', gap: 12, padding: 32 },
   blockedTitle: { color: '#fff', fontSize: 22, fontWeight: '900' },
   blockedSub: { color: '#6b7280', fontSize: 14, textAlign: 'center' },
-  backBtn: { marginTop: 8, backgroundColor: '#f97316', paddingHorizontal: 24, paddingVertical: 10, borderRadius: 10 },
-  backBtnText: { color: '#fff', fontWeight: '700' },
+  backBtn: { marginTop: 8, backgroundColor: '#f5c518', paddingHorizontal: 24, paddingVertical: 10 },
+  backBtnText: { color: '#000', fontWeight: '700' },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: '#1f1f1f' },
   headerTitle: { color: '#fff', fontSize: 17, fontWeight: '800' },
-  publishBtn: { backgroundColor: '#f97316', paddingHorizontal: 18, paddingVertical: 8, borderRadius: 20 },
+  publishBtn: { backgroundColor: '#f5c518', paddingHorizontal: 18, paddingVertical: 8 },
   publishBtnDim: { opacity: 0.4 },
-  publishBtnText: { color: '#fff', fontWeight: '800', fontSize: 14 },
+  publishBtnText: { color: '#000', fontWeight: '800', fontSize: 14 },
   form: { padding: 18, paddingBottom: 60 },
   authorRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 20 },
   avatar: { width: 44, height: 44, borderRadius: 22 },
   authorName: { color: '#fff', fontWeight: '700', fontSize: 14 },
-  authorTag: { color: '#f97316', fontSize: 12, marginTop: 1 },
+  authorTag: { color: '#f5c518', fontSize: 12, marginTop: 1 },
   titleInput: { color: '#fff', fontSize: 24, fontWeight: '900', lineHeight: 32, marginBottom: 16, letterSpacing: -0.5 },
-  topicRow: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#1a1a1a', borderRadius: 10, padding: 12, marginBottom: 8 },
+  topicRow: { flexDirection: 'row', alignItems: 'center', gap: 8, borderBottomWidth: 1, borderBottomColor: '#2a2a2a', padding: 12, marginBottom: 8 },
   topicText: { flex: 1, color: '#fff', fontSize: 14, fontWeight: '600' },
-  topicGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 12 },
-  topicChip: { backgroundColor: '#1f1f1f', borderRadius: 20, paddingHorizontal: 12, paddingVertical: 6, borderWidth: 1, borderColor: '#2a2a2a' },
-  topicChipActive: { backgroundColor: '#f97316', borderColor: '#f97316' },
-  topicChipText: { color: '#9ca3af', fontSize: 13 },
-  topicChipTextActive: { color: '#fff', fontWeight: '700' },
+  topicGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 0, marginBottom: 12 },
+  topicChip: { paddingHorizontal: 12, paddingVertical: 8, borderBottomWidth: 2, borderBottomColor: 'transparent' },
+  topicChipActive: { borderBottomColor: '#f5c518' },
+  topicChipText: { color: '#6b7280', fontSize: 13 },
+  topicChipTextActive: { color: '#f5c518', fontWeight: '700' },
   divider: { height: 1, backgroundColor: '#1f1f1f', marginVertical: 16 },
   contentInput: { color: '#d1d5db', fontSize: 16, lineHeight: 26, minHeight: 200 },
   toolbar: { flexDirection: 'row', marginTop: 20, gap: 10 },
-  toolBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#1a1a1a', borderRadius: 10, paddingHorizontal: 14, paddingVertical: 10 },
+  toolBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 4, paddingVertical: 10 },
   toolBtnText: { color: '#9ca3af', fontSize: 13 },
 });

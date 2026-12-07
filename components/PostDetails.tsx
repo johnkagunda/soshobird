@@ -140,7 +140,7 @@ export default function PostDetails({
           <Ionicons
             name={displayLiked ? 'heart' : 'heart-outline'}
             size={22}
-            color={displayLiked ? '#f97316' : '#6b7280'}
+            color={displayLiked ? '#f5c518' : '#6b7280'}
           />
           <Text className={displayLiked ? 'text-brand font-semibold' : 'text-neutral-400'}>
             {displayLiked ? 'Liked' : 'Like'}

@@ -15,7 +15,7 @@ export default function FollowersScreen() {
   if (isLoading) {
     return (
       <View className="flex-1 bg-surface items-center justify-center">
-        <ActivityIndicator color="#f97316" />
+        <ActivityIndicator color="#f5c518" />
       </View>
     );
   }

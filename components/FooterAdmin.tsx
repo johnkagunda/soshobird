@@ -24,7 +24,7 @@ import {
 const BG     = '#0a0a0a';
 const CARD   = '#111111';
 const BORDER = '#1e1e1e';
-const ACCENT = '#f97316';
+const ACCENT = '#f5c518';
 const MUTED  = '#6b7280';
 const TEXT   = '#f4f4f4';
 const TEXT2  = '#9ca3af';

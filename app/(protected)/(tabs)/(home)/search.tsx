@@ -88,7 +88,7 @@ export default function SearchScreen() {
           <Text style={{ color: '#6b7280', fontSize: 15 }}>Search for stories</Text>
         </View>
       ) : isFetching ? (
-        <ActivityIndicator color="#f97316" style={{ marginTop: 40 }} />
+        <ActivityIndicator color="#f5c518" style={{ marginTop: 40 }} />
       ) : posts.length === 0 ? (
         <View style={{ alignItems: 'center', marginTop: 60 }}>
           <Text style={{ color: '#6b7280', fontSize: 15 }}>No stories found for "{query}"</Text>

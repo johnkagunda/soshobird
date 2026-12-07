@@ -18,7 +18,7 @@ export default function ProfileLayout() {
               hitSlop={10}
               style={{ paddingHorizontal: 4 }}
             >
-              <Ionicons name="settings-outline" size={24} color="#f97316" />
+              <Ionicons name="settings-outline" size={24} color="#f5c518" />
             </Pressable>
           ),
         }}

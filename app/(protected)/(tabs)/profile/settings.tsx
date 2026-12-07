@@ -13,7 +13,7 @@ import { supabase } from '@/lib/supabase';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useState } from 'react';
 
-const ORANGE = '#f97316';
+const ORANGE = '#f5c518';
 
 // Cross-platform info modal — replaces Alert.alert which breaks on web
 function InfoModal({

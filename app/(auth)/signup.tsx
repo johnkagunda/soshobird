@@ -15,7 +15,7 @@ import { supabase } from '@/lib/supabase';
 import { Ionicons } from '@expo/vector-icons';
 import GoogleSignInButton from '@/components/GoogleSignInButton';
 
-const ORANGE = '#f97316';
+const ORANGE = '#f5c518';
 
 async function generateUniqueUsername(email: string): Promise<string> {
     const base = email
@@ -96,11 +96,11 @@ export default function SignUpScreen() {
                 <View style={{ alignItems: 'center', marginBottom: 36 }}>
                     <Image
                         source={require('@/assets/images/icon.png')}
-                        style={{ width: 100, height: 100 }}
+                        style={{ width: 80, height: 80 }}
                         resizeMode="contain"
                     />
-                    <Text style={{ fontSize: 32, fontWeight: '900', color: '#fff', marginTop: 8, letterSpacing: -0.5 }}>
-                        SoshoBird
+                    <Text style={{ fontSize: 28, fontWeight: '900', color: '#f5c518', marginTop: 10, letterSpacing: -0.5 }}>
+                        Kagunda<Text style={{ color: '#fff' }}>Flash</Text>
                     </Text>
                 </View>
 
@@ -110,20 +110,20 @@ export default function SignUpScreen() {
                         Create an account
                     </Text>
                     <Text style={{ fontSize: 15, color: '#9ca3af', textAlign: 'center' }}>
-                        Join SoshoBird today.
+                        Create your free account today.
                     </Text>
                 </View>
 
                 {/* Error */}
                 {!!error && (
-                    <View style={{ backgroundColor: '#7f1d1d30', borderWidth: 1, borderColor: '#ef4444', borderRadius: 10, padding: 12, marginBottom: 16 }}>
+                    <View style={{ backgroundColor: '#7f1d1d30', borderWidth: 1, borderColor: '#ef4444', borderRadius: 4, padding: 12, marginBottom: 16 }}>
                         <Text style={{ color: '#ef4444', fontSize: 14 }}>{error}</Text>
                     </View>
                 )}
 
                 {/* Success */}
                 {!!success && (
-                    <View style={{ backgroundColor: '#14532d30', borderWidth: 1, borderColor: '#22c55e', borderRadius: 10, padding: 12, marginBottom: 16 }}>
+                    <View style={{ backgroundColor: '#14532d30', borderWidth: 1, borderColor: '#22c55e', borderRadius: 4, padding: 12, marginBottom: 16 }}>
                         <Text style={{ color: '#22c55e', fontSize: 14 }}>{success}</Text>
                     </View>
                 )}
@@ -145,7 +145,7 @@ export default function SignUpScreen() {
                             backgroundColor: '#111',
                             borderWidth: 1.5,
                             borderColor: emailFocused ? ORANGE : '#2a2a2a',
-                            borderRadius: 12,
+                            borderRadius: 4,
                             paddingHorizontal: 16,
                             paddingVertical: 13,
                             color: '#fff',
@@ -163,7 +163,7 @@ export default function SignUpScreen() {
                         backgroundColor: '#111',
                         borderWidth: 1.5,
                         borderColor: passwordFocused ? ORANGE : '#2a2a2a',
-                        borderRadius: 12,
+                        borderRadius: 4,
                         paddingHorizontal: 16,
                     }}>
                         <TextInput
@@ -193,7 +193,7 @@ export default function SignUpScreen() {
                     activeOpacity={0.85}
                     style={{
                         backgroundColor: ORANGE,
-                        borderRadius: 12,
+                        borderRadius: 4,
                         paddingVertical: 14,
                         alignItems: 'center',
                         opacity: isLoading ? 0.7 : 1,

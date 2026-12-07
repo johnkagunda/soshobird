@@ -3,7 +3,7 @@
  */
 import {
   View, Text, FlatList, Pressable, ActivityIndicator,
-  RefreshControl, NativeSyntheticEvent, NativeScrollEvent, StyleSheet,
+  RefreshControl, NativeSyntheticEvent, NativeScrollEvent, StyleSheet, ScrollView,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRef, useState } from 'react';
@@ -52,7 +52,7 @@ export default function ExploreScreen() {
   const renderItem = ({ item }: { item: any }) => {
     const hasCover = Array.isArray(item.images) && item.images.length > 0;
     return (
-      <Pressable style={styles.storyCard} onPress={() => router.push(`/posts/${item.id}`)}>
+      <Pressable style={[styles.storyCard, { borderBottomColor: '#1a1a1a' }]} onPress={() => router.push(`/posts/${item.id}`)}>
         {hasCover && (
           <SupabaseImage
             bucket="media"
@@ -77,6 +77,12 @@ export default function ExploreScreen() {
     );
   };
 
+  // Build rows of 2 for grid
+  const gridRows: any[][] = [];
+  for (let i = 0; i < posts.length; i += 2) {
+    gridRows.push(posts.slice(i, i + 2));
+  }
+
   return (
     <View style={{ flex: 1, backgroundColor: '#0f0f0f' }}>
       {/* Header */}
@@ -84,8 +90,8 @@ export default function ExploreScreen() {
         <Text style={styles.headerTitle}>Explore</Text>
       </View>
 
-      {/* Topic filter chips — fixed height, horizontal scroll */}
-      <View style={{ height: 56, backgroundColor: '#0f0f0f', borderBottomWidth: 1, borderBottomColor: '#1a1a1a' }}>
+      {/* Topic filter chips — flat underline style, horizontal scroll */}
+      <View style={{ height: 42, backgroundColor: '#0f0f0f', borderBottomWidth: 1, borderBottomColor: '#1a1a1a' }}>
         <FlatList
           data={TOPICS}
           horizontal
@@ -107,24 +113,48 @@ export default function ExploreScreen() {
 
       {/* Stories list */}
       {isLoading ? (
-        <ActivityIndicator color="#f97316" style={{ marginTop: 40 }} />
+        <ActivityIndicator color="#f5c518" style={{ marginTop: 40 }} />
       ) : (
-        <FlatList
-          data={posts}
-          keyExtractor={item => item.id}
-          renderItem={renderItem}
+        <ScrollView
+          showsVerticalScrollIndicator={false}
           onScroll={handleScroll}
           scrollEventThrottle={16}
-          showsVerticalScrollIndicator={false}
-          contentContainerStyle={{ paddingBottom: 100 }}
-          refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={refetch} tintColor="#f97316" />}
-          ListEmptyComponent={
+          contentContainerStyle={{ paddingHorizontal: 10, paddingTop: 10, paddingBottom: 100 }}
+          refreshControl={<RefreshControl refreshing={isRefetching} onRefresh={refetch} tintColor="#f5c518" />}
+        >
+          {gridRows.length === 0 && (
             <View style={{ alignItems: 'center', marginTop: 60, gap: 10 }}>
               <Ionicons name="newspaper-outline" size={52} color="#2a2a2a" />
               <Text style={{ color: '#6b7280', fontSize: 15 }}>No stories in this topic yet.</Text>
             </View>
-          }
-        />
+          )}
+          {gridRows.map((row, ri) => (
+            <View key={ri} style={{ flexDirection: 'row', gap: 10, marginBottom: 0 }}>
+              {row.map((item: any) => {
+                const hasCover = Array.isArray(item.images) && item.images.length > 0;
+                return (
+                  <Pressable
+                    key={item.id}
+                    style={styles.gridCard}
+                    onPress={() => router.push(`/posts/${item.id}`)}
+                  >
+                    {hasCover ? (
+                      <SupabaseImage bucket="media" path={item.images[0]} style={styles.gridCover} transform={{ width: 400, height: 240 }} />
+                    ) : (
+                      <View style={[styles.gridCover, { backgroundColor: '#1a1a1a' }]} />
+                    )}
+                    <View style={styles.gridBody}>
+                      {item.topic ? <Text style={styles.storyTopic}>{item.topic.toUpperCase()}</Text> : null}
+                      <Text style={styles.storyTitle} numberOfLines={3}>{item.title ?? item.content}</Text>
+                      <Text style={styles.storyAuthor}>{item.user?.full_name ?? 'Author'}</Text>
+                    </View>
+                  </Pressable>
+                );
+              })}
+              {row.length === 1 && <View style={{ flex: 1 }} />}
+            </View>
+          ))}
+        </ScrollView>
       )}
     </View>
   );
@@ -133,28 +163,36 @@ export default function ExploreScreen() {
 const styles = StyleSheet.create({
   header: { paddingHorizontal: 16, paddingBottom: 10, backgroundColor: '#0f0f0f', borderBottomWidth: 1, borderBottomColor: '#1a1a1a' },
   headerTitle: { color: '#fff', fontSize: 22, fontWeight: '900' },
-  chips: { paddingHorizontal: 12, paddingVertical: 10, gap: 8 },
+  chips: { paddingHorizontal: 8, paddingVertical: 0, gap: 0 },
   chip: {
-    height: 36,
-    paddingHorizontal: 16,
-    borderRadius: 18,
-    backgroundColor: '#1a1a1a',
-    borderWidth: 1,
-    borderColor: '#2a2a2a',
+    height: 42,
+    paddingHorizontal: 14,
     justifyContent: 'center',
     alignItems: 'center',
+    borderBottomWidth: 2,
+    borderBottomColor: 'transparent',
+    marginRight: 2,
   },
-  chipActive: { backgroundColor: '#f97316', borderColor: '#f97316' },
-  chipText: { color: '#9ca3af', fontSize: 13, fontWeight: '600', lineHeight: 16 },
-  chipTextActive: { color: '#fff', fontWeight: '800' },
+  chipActive: { borderBottomColor: '#f5c518' },
+  chipText: { color: '#6b7280', fontSize: 13, fontWeight: '600' },
+  chipTextActive: { color: '#f5c518', fontWeight: '800' },
   storyCard: { backgroundColor: '#0f0f0f', borderBottomWidth: 1, borderBottomColor: '#1a1a1a', marginBottom: 0 },
   storyCover: { width: '100%', height: 180 },
   storyBody: { padding: 14, gap: 4 },
-  storyTopic: { color: '#f97316', fontSize: 10, fontWeight: '800', letterSpacing: 0.8 },
+  storyTopic: { color: '#f5c518', fontSize: 10, fontWeight: '800', letterSpacing: 0.8 },
   storyTitle: { color: '#fff', fontSize: 18, fontWeight: '900', lineHeight: 24, letterSpacing: -0.3 },
   storyExcerpt: { color: '#6b7280', fontSize: 13, lineHeight: 19 },
   storyMeta: { flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 4 },
   storyAuthor: { color: '#4b5563', fontSize: 12, fontWeight: '600' },
   storyDot: { color: '#374151' },
   storyCount: { color: '#6b7280', fontSize: 12 },
+  gridCard: {
+    flex: 1,
+    overflow: 'hidden',
+    marginBottom: 10,
+    borderBottomWidth: 1,
+    borderBottomColor: '#1e1e1e',
+  },
+  gridCover: { width: '100%', height: 130 },
+  gridBody: { padding: 10, gap: 4 },
 });

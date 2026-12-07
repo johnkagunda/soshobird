@@ -92,7 +92,7 @@ export default function AuthCallbackScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: '#000', alignItems: 'center', justifyContent: 'center', gap: 16 }}>
-      <ActivityIndicator color="#f97316" size="large" />
+      <ActivityIndicator color="#f5c518" size="large" />
       <Text style={{ color: '#6b7280', fontSize: 15 }}>Please wait...</Text>
     </View>
   );

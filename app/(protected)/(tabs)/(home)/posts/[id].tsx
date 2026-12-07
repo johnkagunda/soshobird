@@ -83,7 +83,7 @@ export default function PostDetailsScreen() {
     [replies, nestedIds]
   );
 
-  if (isLoading) return <ActivityIndicator color="#f97316" style={{ flex: 1 }} />;
+  if (isLoading) return <ActivityIndicator color="#f5c518" style={{ flex: 1 }} />;
   if (error) return <Text style={{ color: '#fff', padding: 16 }}>{(error as Error).message}</Text>;
 
   return (

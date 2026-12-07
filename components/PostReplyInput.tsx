@@ -65,10 +65,10 @@ const PostReplyInput = forwardRef<PostReplyInputRef, {
         {/* Reply-to chip */}
         {replyTo && (
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 6 }}>
-            <View style={{ width: 2, height: 16, backgroundColor: '#f97316', borderRadius: 1 }} />
+            <View style={{ width: 2, height: 16, backgroundColor: '#f5c518', borderRadius: 1 }} />
             <Text style={{ color: '#9ca3af', fontSize: 13 }}>
               Replying to{' '}
-              <Text style={{ color: '#f97316', fontWeight: '600' }}>@{replyTo.username}</Text>
+              <Text style={{ color: '#f5c518', fontWeight: '600' }}>@{replyTo.username}</Text>
             </Text>
             <Pressable onPress={onReplyToClear} hitSlop={8} style={{ marginLeft: 'auto' }}>
               <Ionicons name="close-circle" size={16} color="#6b7280" />
@@ -109,7 +109,7 @@ const PostReplyInput = forwardRef<PostReplyInputRef, {
             <Ionicons
               name="send"
               size={24}
-              color={canSubmit ? '#f97316' : '#374151'}
+              color={canSubmit ? '#f5c518' : '#374151'}
             />
           </Pressable>
         </View>

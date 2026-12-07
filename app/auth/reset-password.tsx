@@ -21,7 +21,7 @@ import { useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import { Ionicons } from '@expo/vector-icons';
 
-const ORANGE = '#f97316';
+const ORANGE = '#f5c518';
 
 export default function ResetPasswordScreen() {
   const [password, setPassword]         = useState('');
@@ -141,7 +141,7 @@ export default function ResetPasswordScreen() {
 
           {/* Error */}
           {!!error && (
-            <View style={{ backgroundColor: '#7f1d1d30', borderWidth: 1, borderColor: '#ef4444', borderRadius: 10, padding: 12, marginBottom: 20 }}>
+            <View style={{ backgroundColor: '#7f1d1d30', borderWidth: 1, borderColor: '#ef4444', borderRadius: 4, padding: 12, marginBottom: 20 }}>
               <Text style={{ color: '#ef4444', fontSize: 14 }}>{error}</Text>
               {!sessionReady && (
                 <Pressable onPress={() => router.replace('/(auth)/forgot-password')} style={{ marginTop: 8 }}>
@@ -158,7 +158,7 @@ export default function ResetPasswordScreen() {
               flexDirection: 'row', alignItems: 'center',
               backgroundColor: '#111', borderWidth: 1.5,
               borderColor: passwordFocused ? ORANGE : '#2a2a2a',
-              borderRadius: 12, paddingHorizontal: 16,
+              borderRadius: 4, paddingHorizontal: 16,
             }}>
               <TextInput
                 value={password}
@@ -183,7 +183,7 @@ export default function ResetPasswordScreen() {
               flexDirection: 'row', alignItems: 'center',
               backgroundColor: '#111', borderWidth: 1.5,
               borderColor: confirmFocused ? ORANGE : '#2a2a2a',
-              borderRadius: 12, paddingHorizontal: 16,
+              borderRadius: 4, paddingHorizontal: 16,
             }}>
               <TextInput
                 value={confirm}
@@ -208,7 +208,7 @@ export default function ResetPasswordScreen() {
             activeOpacity={0.85}
             style={{
               backgroundColor: ORANGE,
-              borderRadius: 12,
+              borderRadius: 4,
               paddingVertical: 14,
               alignItems: 'center',
               opacity: isLoading || !sessionReady ? 0.7 : 1,

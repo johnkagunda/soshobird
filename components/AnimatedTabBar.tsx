@@ -84,7 +84,7 @@ export default function AnimatedTabBar({ state, descriptors, navigation }: Botto
             <Feather
               name={icon}
               size={24}
-              color={focused ? '#f97316' : '#6b7280'}
+              color={focused ? '#f5c518' : '#6b7280'}
             />
           </Pressable>
         );

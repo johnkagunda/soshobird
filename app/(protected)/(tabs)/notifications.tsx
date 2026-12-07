@@ -159,7 +159,7 @@ function NotificationsContent({ userId }: { userId: string }) {
               width: 8,
               height: 8,
               borderRadius: 4,
-              backgroundColor: '#f97316',
+              backgroundColor: '#f5c518',
               marginTop: 6,
             }}
           />
@@ -185,7 +185,7 @@ function NotificationsContent({ userId }: { userId: string }) {
         <Text style={{ color: '#fff', fontSize: 20, fontWeight: '700' }}>
           Notifications
           {unreadCount > 0 && (
-            <Text style={{ color: '#f97316', fontSize: 16 }}> {unreadCount}</Text>
+            <Text style={{ color: '#f5c518', fontSize: 16 }}> {unreadCount}</Text>
           )}
         </Text>
 
@@ -195,12 +195,12 @@ function NotificationsContent({ userId }: { userId: string }) {
             onPress={() => showBanner('Test notification 🐦', 'Banner is working!', 'follow')}
             hitSlop={8}
           >
-            <Ionicons name="notifications-outline" size={22} color="#f97316" />
+            <Ionicons name="notifications-outline" size={22} color="#f5c518" />
           </Pressable>
 
           {unreadCount > 0 && (
             <Pressable onPress={() => markAllRead()} hitSlop={8}>
-              <Text style={{ color: '#f97316', fontSize: 14, fontWeight: '600' }}>
+              <Text style={{ color: '#f5c518', fontSize: 14, fontWeight: '600' }}>
                 Mark all read
               </Text>
             </Pressable>
@@ -210,7 +210,7 @@ function NotificationsContent({ userId }: { userId: string }) {
 
       {/* List */}
       {isLoading ? (
-        <ActivityIndicator color="#f97316" style={{ marginTop: 40 }} />
+        <ActivityIndicator color="#f5c518" style={{ marginTop: 40 }} />
       ) : notifications.length === 0 ? (
         <View style={{ alignItems: 'center', marginTop: 64, gap: 12 }}>
           <Ionicons name="notifications-outline" size={52} color="#2a2a2a" />
@@ -231,7 +231,7 @@ function NotificationsContent({ userId }: { userId: string }) {
             <RefreshControl
               refreshing={isRefetching}
               onRefresh={refetch}
-              tintColor="#f97316"
+              tintColor="#f5c518"
             />
           }
         />

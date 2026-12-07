@@ -149,7 +149,7 @@ export default function PostMenu({
               Are you sure? This cannot be undone.
             </Text>
 
-            {isDeleting && <ActivityIndicator color="#f97316" />}
+            {isDeleting && <ActivityIndicator color="#f5c518" />}
 
             <View style={{ flexDirection: 'row', gap: 12, marginTop: 8 }}>
               <Pressable

@@ -139,6 +139,7 @@ const fetchTopByTopic = async () => {
   return results;
 };
 function MiniCard({ post, onPress }: { post: any; onPress: () => void }) {
+  const s = makeS(useTheme().colors);
   const hasCover = Array.isArray(post.images) && post.images.length > 0;
   return (
     <Pressable style={s.miniCard} onPress={onPress}>
@@ -154,8 +155,59 @@ function MiniCard({ post, onPress }: { post: any; onPress: () => void }) {
   );
 }
 
+// ── GridCard — image top, full width ──────────────────────
+function GridCard({ post, onPress }: { post: any; onPress: () => void }) {
+  const s = makeS(useTheme().colors);
+  const hasCover = Array.isArray(post.images) && post.images.length > 0;
+  return (
+    <Pressable style={s.gridCard} onPress={onPress}>
+      {hasCover
+        ? <SupabaseImage bucket="media" path={post.images[0]} style={s.gridCover} transform={{ width: 500, height: 300 }} />
+        : <View style={s.gridCoverEmpty} />
+      }
+      <View style={s.gridBody}>
+        {post.topic ? <Text style={s.gridTopic}>{post.topic.toUpperCase()}</Text> : null}
+        <Text style={s.gridTitle} numberOfLines={3}>{post.title ?? post.content}</Text>
+        <View style={s.gridMeta}>
+          <Text style={s.gridAuthor} numberOfLines={1}>By {post.user?.full_name ?? 'Author'}</Text>
+          <Text style={s.gridDot}>·</Text>
+          <Text style={s.gridTime}>{dayjs(post.created_at).fromNow(true)}</Text>
+        </View>
+      </View>
+    </Pressable>
+  );
+}
+
+// ── HeroCard — image left, text right ─────────────────────
+function HeroCard({ post, onPress }: { post: any; onPress: () => void }) {
+  const s = makeS(useTheme().colors);
+  const hasCover = Array.isArray(post.images) && post.images.length > 0;
+  return (
+    <Pressable style={s.hero} onPress={onPress}>
+      <View style={s.heroInner}>
+        {hasCover
+          ? <SupabaseImage bucket="media" path={post.images[0]} style={s.heroImg} transform={{ width: 700, height: 420 }} />
+          : <View style={[s.heroImg, { backgroundColor: '#1a1a1a' }]} />
+        }
+        <View style={s.heroText}>
+          {post.topic ? <Text style={s.heroTopicLabel}>{post.topic.toUpperCase()}</Text> : null}
+          <Text style={s.heroTitle} numberOfLines={5}>{post.title ?? post.content}</Text>
+          <Text style={s.heroExcerpt} numberOfLines={3}>{post.content}</Text>
+          <View style={s.heroMeta}>
+            <SupabaseImage bucket="avatars" path={post.user?.avatar_url} style={s.heroAvatar} transform={{ width: 22, height: 22 }} />
+            <Text style={s.heroAuthor}>By {post.user?.full_name ?? 'Author'}</Text>
+            <Text style={s.heroDot}>·</Text>
+            <Text style={s.heroTime}>{dayjs(post.created_at).fromNow()}</Text>
+          </View>
+        </View>
+      </View>
+    </Pressable>
+  );
+}
+
 // ── Feed card (center column) ──────────────────────────────
 function FeedCard({ post, onPress }: { post: any; onPress: () => void }) {
+  const s = makeS(useTheme().colors);
   const hasCover = Array.isArray(post.images) && post.images.length > 0;
   const content: string = post.content ?? '';
   const isLong = content.length > 180;
@@ -201,6 +253,7 @@ function FeedCard({ post, onPress }: { post: any; onPress: () => void }) {
 
 // ── Hero post ──────────────────────────────────────────────
 function HeroPost({ onPress }: { onPress: (id: string) => void }) {
+  const s = makeS(useTheme().colors);
   const { data: post, isLoading } = useQuery({ queryKey: ['top-news'], queryFn: fetchTopNews, staleTime: 60_000 });
   if (isLoading) return <ActivityIndicator color={ACCENT} style={{ margin: 20 }} />;
   if (!post) return null;
@@ -226,6 +279,7 @@ function HeroPost({ onPress }: { onPress: (id: string) => void }) {
 
 // ── Post detail view ───────────────────────────────────────
 function PostDetail({ postId, onBack }: { postId: string; onBack: () => void }) {
+  const s = makeS(useTheme().colors);
   const { data: post, isLoading } = useQuery({
     queryKey: ['post-detail', postId],
     queryFn: async () => {
@@ -259,20 +313,43 @@ function PostDetail({ postId, onBack }: { postId: string; onBack: () => void }) 
 
 // ── Home center ────────────────────────────────────────────
 function HomeCenter({ topic, onOpenPost }: { topic: string; onOpenPost: (id: string) => void }) {
-  const { data: posts = [], isLoading } = useQuery({
+  const s = makeS(useTheme().colors);
+  const { data: allPosts = [], isLoading } = useQuery({
     queryKey: ['desktop-feed', topic],
     queryFn: () => fetchFeedPosts(topic),
     staleTime: 30_000,
   });
+
+  const hero = (allPosts as any[])[0] ?? null;
+  const rest = (allPosts as any[]).slice(1);
+  const rows: any[][] = [];
+  for (let i = 0; i < rest.length; i += 3) rows.push(rest.slice(i, i + 3));
+
   return (
     <ScrollView style={{ flex: 1 }} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 0 }}>
-      <HeroPost onPress={onOpenPost} />
-      <View style={s.feedDivider}><Text style={s.feedDividerText}>MORE STORIES</Text></View>
+      {/* Hero — image left, text right */}
+      {hero && (
+        <>
+          <View style={[s.sectionBar]}><View style={[s.sectionDot, { backgroundColor: ACCENT }]} /><Text style={[s.sectionLabel, { color: ACCENT }]}>TOP STORIES</Text></View>
+          <HeroCard post={hero} onPress={() => onOpenPost(hero.id)} />
+        </>
+      )}
+      {/* 3-col grid */}
+      {rows.length > 0 && (
+        <View style={[s.sectionBar, { marginTop: 12 }]}><Text style={[s.sectionLabel, { color: '#6b7280' }]}>LATEST STORIES</Text></View>
+      )}
       {isLoading
         ? <ActivityIndicator color={ACCENT} style={{ marginTop: 30 }} />
-        : (posts as any[]).map((p: any) => <FeedCard key={p.id} post={p} onPress={() => onOpenPost(p.id)} />)
+        : rows.map((row, ri) => (
+            <View key={ri} style={s.gridRow}>
+              {row.map((p: any) => (
+                <View key={p.id} style={s.gridCell}><GridCard post={p} onPress={() => onOpenPost(p.id)} /></View>
+              ))}
+              {row.length === 2 && <View style={s.gridCell} />}
+              {row.length === 1 && <><View style={s.gridCell} /><View style={s.gridCell} /></>}
+            </View>
+          ))
       }
-      {/* Footer appears here — only visible after scrolling past all posts */}
       <SiteFooter />
     </ScrollView>
   );
@@ -280,6 +357,7 @@ function HomeCenter({ topic, onOpenPost }: { topic: string; onOpenPost: (id: str
 
 // ── Explore center ─────────────────────────────────────────
 function ExploreCenter({ onOpenPost }: { onOpenPost: (id: string) => void }) {
+  const s = makeS(useTheme().colors);
   const [topic, setTopic] = useState('All');
   const { data: posts = [], isLoading } = useQuery({
     queryKey: ['explore', topic],
@@ -322,6 +400,7 @@ function ExploreCenter({ onOpenPost }: { onOpenPost: (id: string) => void }) {
 
 // ── Notifications center ───────────────────────────────────
 function NotificationsCenter() {
+  const s = makeS(useTheme().colors);
   const { user } = useAuth();
   const qc = useQueryClient();
   const { data: notifs = [], isLoading, refetch, isRefetching } = useQuery({
@@ -372,6 +451,7 @@ function NotificationsCenter() {
 
 // ── Profile center ─────────────────────────────────────────
 function ProfileCenter({ onOpenPost }: { onOpenPost: (id: string) => void }) {
+  const s = makeS(useTheme().colors);
   const { user } = useAuth();
   const { data: posts = [], isLoading } = useQuery({
     queryKey: ['posts', { user_id: user?.id }],
@@ -417,6 +497,7 @@ function LeftSidebar({ activeView, setActiveView, onNewStory }: {
   setActiveView: (v: View_) => void;
   onNewStory: () => void;
 }) {
+  const s = makeS(useTheme().colors);
   const { user } = useAuth();
   const isAdmin = user?.email === ADMIN_EMAIL;
 
@@ -669,6 +750,7 @@ const ns = StyleSheet.create({
   addImgText: { color: TEXT2, fontSize: 13 },
 });
 function RightSidebar({ onOpenPost }: { onOpenPost: (id: string) => void }) {
+  const s = makeS(useTheme().colors);
   const [searchQ, setSearchQ] = useState('');
   const { data: rightPosts = [] } = useQuery({ queryKey: ['right-posts'], queryFn: fetchRightPosts, staleTime: 30_000 });
   const { data: topics = [] } = useQuery({ queryKey: ['trending-topics'], queryFn: fetchTrendingTopics, staleTime: 60_000 });
@@ -786,6 +868,7 @@ function RightSidebar({ onOpenPost }: { onOpenPost: (id: string) => void }) {
 
 // ── Category bar ───────────────────────────────────────────
 function CategoryBar({ active, onSelect }: { active: string; onSelect: (t: string) => void }) {
+  const s = makeS(useTheme().colors);
   return (
     <View style={s.catBar}>
       <ScrollView
@@ -807,6 +890,8 @@ function CategoryBar({ active, onSelect }: { active: string; onSelect: (t: strin
 // ── Main export ────────────────────────────────────────────
 export default function DesktopLayout({ children }: { children: React.ReactNode }) {
   const { width } = useWindowDimensions();
+  const { isDark, toggle: toggleTheme, colors } = useTheme();
+  const s = makeS(colors);
   const [activeView, setActiveView] = useState<View_>('home');
   const [activeTopic, setActiveTopic] = useState('All');
   const [openPostId, setOpenPostId] = useState<string | null>(null);
@@ -871,124 +956,132 @@ export default function DesktopLayout({ children }: { children: React.ReactNode 
   );
 }
 
-// ── Styles ─────────────────────────────────────────────────
-const s = StyleSheet.create({
-  root: { flex: 1, flexDirection: 'row', backgroundColor: BG, maxWidth: 1440, alignSelf: 'center', width: '100%' },
+// ── Styles — theme-aware function ─────────────────────────
+// Called inside each component: const s = makeS(useTheme().colors)
+function makeS(c: ReturnType<typeof useTheme>['colors']) {
+  return StyleSheet.create({
+  root: { flex: 1, flexDirection: 'row', backgroundColor: c.bg, maxWidth: 1440, alignSelf: 'center', width: '100%' },
 
-  // Left sidebar — narrower
-  leftSidebar: { width: 190, backgroundColor: '#0d0d0d', borderRightWidth: 1, borderRightColor: BORDER, paddingHorizontal: 14, paddingTop: 20, paddingBottom: 16, flexShrink: 0 },
+  // Left sidebar
+  leftSidebar: { width: 190, backgroundColor: c.bg2, borderRightWidth: 1, borderRightColor: c.border, paddingHorizontal: 14, paddingTop: 20, paddingBottom: 16, flexShrink: 0 },
   logoWrap: { marginBottom: 24 },
-  logo: { color: '#fff', fontSize: 20, fontWeight: '900', letterSpacing: -0.5 },
+  logo: { color: c.text, fontSize: 20, fontWeight: '900', letterSpacing: -0.5 },
   logoAccent: { color: ACCENT },
   nav: { gap: 2, marginBottom: 8 },
-  navItem: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, paddingHorizontal: 10, borderRadius: 10 },
-  navItemActive: { backgroundColor: '#f9731618' },
-  navLabel: { color: TEXT2, fontSize: 14, fontWeight: '500' },
+  navItem: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, paddingHorizontal: 10 },
+  navItemActive: { borderLeftWidth: 3, borderLeftColor: ACCENT, paddingLeft: 7 },
+  navLabel: { color: c.text2, fontSize: 14, fontWeight: '500' },
   navLabelActive: { color: ACCENT, fontWeight: '700' },
   sidebarLabel: { color: ACCENT, fontSize: 10, fontWeight: '800', letterSpacing: 1.2 },
-  newBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: ACCENT, borderRadius: 10, paddingVertical: 11, marginTop: 14, marginBottom: 10 },
-  newBtnText: { color: '#fff', fontWeight: '800', fontSize: 13 },
-  userPill: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#161616', borderRadius: 10, padding: 10 },
+  newBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, backgroundColor: ACCENT, paddingVertical: 11, marginTop: 14, marginBottom: 10 },
+  newBtnText: { color: '#000', fontWeight: '800', fontSize: 13 },
+  userPill: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: c.card, padding: 10 },
   userPillAvatar: { width: 34, height: 34, borderRadius: 17 },
-  userPillName: { color: '#fff', fontSize: 12, fontWeight: '700' },
-  userPillHandle: { color: MUTED, fontSize: 10 },
+  userPillName: { color: c.text, fontSize: 12, fontWeight: '700' },
+  userPillHandle: { color: c.muted, fontSize: 10 },
 
   // Mini card (left sidebar)
-  miniCard: { flexDirection: 'row', gap: 7, paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: BORDER },
+  miniCard: { flexDirection: 'row', gap: 7, paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: c.border },
   miniThumb: { width: 60, height: 46, borderRadius: 5, flexShrink: 0 },
   miniTopic: { color: ACCENT, fontSize: 8, fontWeight: '800', letterSpacing: 0.6, marginBottom: 1 },
-  miniTitle: { color: TEXT, fontSize: 11, fontWeight: '700', lineHeight: 15 },
-  miniTime: { color: MUTED, fontSize: 10, marginTop: 2 },
+  miniTitle: { color: c.text, fontSize: 11, fontWeight: '700', lineHeight: 15 },
+  miniTime: { color: c.muted, fontSize: 10, marginTop: 2 },
 
-  // Category bar
-  catBar: { backgroundColor: '#0d0d0d', borderBottomWidth: 1, borderBottomColor: BORDER },
-  catScroll: { paddingHorizontal: 16, paddingVertical: 10 },
-  catChip: { height: 34, paddingHorizontal: 16, borderRadius: 20, backgroundColor: '#252525', borderWidth: 1.5, borderColor: '#3a3a3a', marginRight: 7, justifyContent: 'center' },
-  catChipActive: { backgroundColor: ACCENT, borderColor: ACCENT },
-  catChipText: { color: '#e0e0e0', fontSize: 13, fontWeight: '700' },
-  catChipTextActive: { color: '#fff', fontWeight: '800' },
+  // Category bar — flat underline chips
+  catBar: { backgroundColor: c.bg2, borderBottomWidth: 1, borderBottomColor: c.border },
+  catScroll: { paddingHorizontal: 16, paddingVertical: 0 },
+  catChip: { height: 42, paddingHorizontal: 14, justifyContent: 'center', borderBottomWidth: 2, borderBottomColor: 'transparent', marginRight: 2 },
+  catChipActive: { borderBottomColor: ACCENT },
+  catChipText: { color: c.muted, fontSize: 13, fontWeight: '600' },
+  catChipTextActive: { color: ACCENT, fontWeight: '800' },
 
   // Center column
-  centerCol: { flex: 1, borderRightWidth: 1, borderRightColor: BORDER, minWidth: 0 },
-  exploreHeader: { paddingHorizontal: 16, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: BORDER },
-  exploreTitle: { color: '#fff', fontSize: 20, fontWeight: '900' },
+  centerCol: { flex: 1, borderRightWidth: 1, borderRightColor: c.border, minWidth: 0 },
+  exploreHeader: { paddingHorizontal: 16, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: c.border, backgroundColor: c.bg },
+  exploreTitle: { color: c.text, fontSize: 20, fontWeight: '900' },
 
-  // Explore chips — fixed height row so they never overlap posts
-  chipRow: { backgroundColor: '#0d0d0d', borderBottomWidth: 1, borderBottomColor: BORDER, height: 54, justifyContent: 'center' },
-  chipScroll: { paddingHorizontal: 16, paddingVertical: 10 },
-  chip: { height: 34, paddingHorizontal: 16, borderRadius: 20, backgroundColor: '#252525', borderWidth: 1.5, borderColor: '#3a3a3a', marginRight: 7, justifyContent: 'center' },
-  chipActive: { backgroundColor: ACCENT, borderColor: ACCENT },
-  chipText: { color: '#e0e0e0', fontSize: 13, fontWeight: '700' },
-  chipTextActive: { color: '#fff', fontWeight: '800' },
+  // Explore chips — flat underline
+  chipRow: { backgroundColor: c.bg2, borderBottomWidth: 1, borderBottomColor: c.border, height: 42, justifyContent: 'center' },
+  chipScroll: { paddingHorizontal: 16 },
+  chip: { height: 42, paddingHorizontal: 14, justifyContent: 'center', borderBottomWidth: 2, borderBottomColor: 'transparent', marginRight: 2 },
+  chipActive: { borderBottomColor: ACCENT },
+  chipText: { color: c.muted, fontSize: 13, fontWeight: '600' },
+  chipTextActive: { color: ACCENT, fontWeight: '800' },
 
-  // Hero
-  hero: { position: 'relative', backgroundColor: CARD, borderBottomWidth: 1, borderBottomColor: BORDER },
-  heroCover: { width: '100%', height: 300 },
-  heroOverlay: { position: 'absolute', bottom: 0, left: 0, right: 0, padding: 18, backgroundColor: 'rgba(0,0,0,0.65)' },
-  heroTopicBadge: { alignSelf: 'flex-start', backgroundColor: ACCENT, borderRadius: 4, paddingHorizontal: 7, paddingVertical: 2, marginBottom: 7 },
-  heroTopicText: { color: '#fff', fontSize: 9, fontWeight: '900', letterSpacing: 1 },
-  heroTitle: { color: '#fff', fontSize: 20, fontWeight: '900', lineHeight: 26, letterSpacing: -0.4, marginBottom: 5 },
-  heroExcerpt: { color: '#d1d5db', fontSize: 12, lineHeight: 18, marginBottom: 8 },
-  heroMeta: { flexDirection: 'row', alignItems: 'center', gap: 5 },
-  heroAvatar: { width: 18, height: 18, borderRadius: 9 },
-  heroMetaText: { color: '#d1d5db', fontSize: 11 },
-  heroDot: { color: MUTED },
+  // Section bar
+  sectionBar: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 14, paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: c.border, backgroundColor: c.bg },
+  sectionDot: { width: 8, height: 8, borderRadius: 4 },
+  sectionLabel: { fontSize: 11, fontWeight: '800', letterSpacing: 1 },
+
+  // Grid cards
+  gridRow: { flexDirection: 'row', paddingHorizontal: 10, gap: 10, marginTop: 10 },
+  gridCell: { flex: 1 },
+  gridCard: { backgroundColor: c.card, borderBottomWidth: 1, borderBottomColor: c.border, overflow: 'hidden', marginBottom: 10 },
+  gridCover: { width: '100%', height: 150 },
+  gridCoverEmpty: { width: '100%', height: 150, backgroundColor: c.bg2 },
+  gridBody: { padding: 10, gap: 4 },
+  gridTopic: { color: ACCENT, fontSize: 9, fontWeight: '900', letterSpacing: 1 },
+  gridTitle: { color: c.text, fontSize: 13, fontWeight: '800', lineHeight: 18 },
+  gridMeta: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 2 },
+  gridAuthor: { color: c.muted, fontSize: 10, flex: 1 },
+  gridDot: { color: c.muted, fontSize: 10 },
+  gridTime: { color: c.muted, fontSize: 10 },
+
+  // Hero (image left, text right)
+  hero: { borderBottomWidth: 1, borderBottomColor: c.border, backgroundColor: c.card },
+  heroInner: { flexDirection: 'row' },
+  heroImg: { width: '55%', height: 300 },
+  heroText: { flex: 1, padding: 18, gap: 8, justifyContent: 'center' },
+  heroTopicLabel: { color: ACCENT, fontSize: 10, fontWeight: '900', letterSpacing: 1 },
+  heroTitle: { color: c.text, fontSize: 22, fontWeight: '900', lineHeight: 29, letterSpacing: -0.4 },
+  heroExcerpt: { color: c.muted, fontSize: 13, lineHeight: 19 },
+  heroMeta: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4 },
+  heroAvatar: { width: 20, height: 20, borderRadius: 10 },
+  heroAuthor: { color: c.muted, fontSize: 12 },
+  heroDot: { color: c.muted },
+  heroTime: { color: c.muted, fontSize: 12 },
 
   // Feed divider
-  feedDivider: { paddingHorizontal: 16, paddingVertical: 8, backgroundColor: BG, borderBottomWidth: 1, borderBottomColor: BORDER },
+  feedDivider: { paddingHorizontal: 16, paddingVertical: 8, backgroundColor: c.bg, borderBottomWidth: 1, borderBottomColor: c.border },
   feedDividerText: { color: ACCENT, fontSize: 10, fontWeight: '800', letterSpacing: 1 },
-
-  // Feed cards
-  feedCard: { paddingHorizontal: 16, paddingVertical: 13, borderBottomWidth: 1, borderBottomColor: BORDER, backgroundColor: BG },
-  feedTopic: { color: ACCENT, fontSize: 9, fontWeight: '900', letterSpacing: 0.8, marginBottom: 3 },
-  feedRow: { flexDirection: 'row', gap: 12, alignItems: 'flex-start' },
-  feedTitle: { color: TEXT, fontSize: 15, fontWeight: '900', lineHeight: 20, marginBottom: 3 },
-  feedExcerpt: { color: MUTED, fontSize: 12, lineHeight: 17, marginBottom: 4 },
-  feedReadMore: { color: ACCENT, fontSize: 12, fontWeight: '700', marginBottom: 5 },
-  feedMeta: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  feedAvatar: { width: 16, height: 16, borderRadius: 8 },
-  feedAuthor: { color: MUTED, fontSize: 11 },
-  feedDot: { color: '#374151', fontSize: 11 },
-  feedCount: { color: MUTED, fontSize: 11 },
-  feedTime: { color: MUTED, fontSize: 11 },
-  feedThumb: { width: 96, height: 70, borderRadius: 7, flexShrink: 0 },
 
   // Post detail
   backBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 16 },
   backBtnText: { color: ACCENT, fontSize: 14, fontWeight: '700' },
   detailTopic: { color: ACCENT, fontSize: 10, fontWeight: '800', letterSpacing: 1, marginBottom: 8 },
-  detailTitle: { color: '#fff', fontSize: 26, fontWeight: '900', lineHeight: 34, letterSpacing: -0.5, marginBottom: 12 },
+  detailTitle: { color: c.text, fontSize: 26, fontWeight: '900', lineHeight: 34, letterSpacing: -0.5, marginBottom: 12 },
   detailMeta: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 16 },
   detailAvatar: { width: 32, height: 32, borderRadius: 16 },
-  detailAuthor: { color: '#fff', fontSize: 13, fontWeight: '700' },
-  detailTime: { color: MUTED, fontSize: 12 },
+  detailAuthor: { color: c.text, fontSize: 13, fontWeight: '700' },
+  detailTime: { color: c.muted, fontSize: 12 },
   detailCover: { width: '100%', height: 340, borderRadius: 10, marginBottom: 20 },
-  detailBody: { color: '#d1d5db', fontSize: 16, lineHeight: 28 },
+  detailBody: { color: c.text2, fontSize: 16, lineHeight: 28 },
 
   // Notifications
-  notifRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, padding: 14, borderBottomWidth: 1, borderBottomColor: BORDER },
-  notifUnread: { backgroundColor: '#141414' },
+  notifRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, padding: 14, borderBottomWidth: 1, borderBottomColor: c.border },
+  notifUnread: { backgroundColor: c.bg2 },
   notifAvatar: { width: 38, height: 38, borderRadius: 19 },
-  notifText: { color: TEXT2, fontSize: 13, lineHeight: 18 },
-  notifTime: { color: MUTED, fontSize: 11, marginTop: 3 },
+  notifText: { color: c.text2, fontSize: 13, lineHeight: 18 },
+  notifTime: { color: c.muted, fontSize: 11, marginTop: 3 },
   notifDot: { width: 7, height: 7, borderRadius: 4, backgroundColor: ACCENT, marginTop: 5 },
 
-  // Right sidebar — narrower so center gets more room
-  rightSidebar: { width: 240, backgroundColor: '#0d0d0d', flexShrink: 0, paddingHorizontal: 14, paddingTop: 16 },
-  searchBox: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#181818', borderRadius: 20, paddingHorizontal: 14, paddingVertical: 9, marginBottom: 14 },
-  searchInput: { flex: 1, color: '#fff', fontSize: 13, outlineStyle: 'none' } as any,
-  widget: { backgroundColor: CARD, borderRadius: 10, marginBottom: 14, overflow: 'hidden', borderWidth: 1, borderColor: BORDER },
-  widgetTitle: { color: '#fff', fontSize: 12, fontWeight: '900', paddingHorizontal: 14, paddingTop: 10, paddingBottom: 8, borderBottomWidth: 1, borderBottomColor: BORDER, letterSpacing: 0.5 },
-  rightItem: { flexDirection: 'row', gap: 8, alignItems: 'flex-start', padding: 10, borderBottomWidth: 1, borderBottomColor: BORDER },
+  // Right sidebar
+  rightSidebar: { width: 240, backgroundColor: c.bg2, flexShrink: 0, paddingHorizontal: 14, paddingTop: 16 },
+  searchBox: { flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: c.card, paddingHorizontal: 14, paddingVertical: 9, marginBottom: 14, borderBottomWidth: 1, borderBottomColor: c.border },
+  searchInput: { flex: 1, color: c.text, fontSize: 13, outlineStyle: 'none' } as any,
+  widget: { backgroundColor: c.card, marginBottom: 14, overflow: 'hidden', borderBottomWidth: 1, borderBottomColor: c.border },
+  widgetTitle: { color: c.text, fontSize: 12, fontWeight: '900', paddingHorizontal: 14, paddingTop: 10, paddingBottom: 8, borderBottomWidth: 1, borderBottomColor: c.border, letterSpacing: 0.5 },
+  rightItem: { flexDirection: 'row', gap: 8, alignItems: 'flex-start', padding: 10, borderBottomWidth: 1, borderBottomColor: c.border },
   rightTopic: { color: ACCENT, fontSize: 8, fontWeight: '800', letterSpacing: 0.6, marginBottom: 1 },
-  rightTitle: { color: TEXT, fontSize: 12, fontWeight: '700', lineHeight: 16, marginBottom: 3 },
+  rightTitle: { color: c.text, fontSize: 12, fontWeight: '700', lineHeight: 16, marginBottom: 3 },
   rightMeta: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  rightAuthor: { color: MUTED, fontSize: 10 },
-  rightDot: { color: '#374151', fontSize: 10 },
-  rightTime: { color: MUTED, fontSize: 10 },
+  rightAuthor: { color: c.muted, fontSize: 10 },
+  rightDot: { color: c.muted, fontSize: 10 },
+  rightTime: { color: c.muted, fontSize: 10 },
   rightThumb: { width: 66, height: 50, borderRadius: 5, flexShrink: 0 },
-  trendRow: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 14, paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: BORDER },
+  trendRow: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 14, paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: c.border },
   trendHash: { color: ACCENT, fontSize: 12, fontWeight: '900' },
-  trendName: { flex: 1, color: TEXT, fontSize: 12, fontWeight: '600' },
-  trendCount: { color: MUTED, fontSize: 11 },
-});
+  trendName: { flex: 1, color: c.text, fontSize: 12, fontWeight: '600' },
+  trendCount: { color: c.muted, fontSize: 11 },
+  });
+}

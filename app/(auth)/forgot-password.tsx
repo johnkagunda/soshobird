@@ -13,7 +13,7 @@ import { useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import { Ionicons } from '@expo/vector-icons';
 
-const ORANGE = '#f97316';
+const ORANGE = '#f5c518';
 
 /** Build the correct redirect URL for the current platform/environment */
 function getResetRedirectUrl(): string {
@@ -94,7 +94,7 @@ export default function ForgotPasswordScreen() {
                     <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 16, paddingTop: 40 }}>
                         <View style={{
                             width: 72, height: 72, borderRadius: 36,
-                            backgroundColor: '#f9731620',
+                            backgroundColor: '#f5c51820',
                             alignItems: 'center', justifyContent: 'center',
                         }}>
                             <Ionicons name="mail-outline" size={36} color={ORANGE} />
@@ -116,7 +116,7 @@ export default function ForgotPasswordScreen() {
                                 marginTop: 16,
                                 borderWidth: 1.5,
                                 borderColor: ORANGE,
-                                borderRadius: 12,
+                                borderRadius: 4,
                                 paddingVertical: 13,
                                 paddingHorizontal: 32,
                             }}
@@ -134,7 +134,7 @@ export default function ForgotPasswordScreen() {
                         {!!error && (
                             <View style={{
                                 backgroundColor: '#7f1d1d30', borderWidth: 1,
-                                borderColor: '#ef4444', borderRadius: 10, padding: 12, marginBottom: 20,
+                                borderColor: '#ef4444', borderRadius: 4, padding: 12, marginBottom: 20,
                             }}>
                                 <Text style={{ color: '#ef4444', fontSize: 14 }}>{error}</Text>
                             </View>
@@ -159,7 +159,7 @@ export default function ForgotPasswordScreen() {
                                     backgroundColor: '#111',
                                     borderWidth: 1.5,
                                     borderColor: emailFocused ? ORANGE : '#2a2a2a',
-                                    borderRadius: 12,
+                                    borderRadius: 4,
                                     paddingHorizontal: 16,
                                     paddingVertical: 13,
                                     color: '#fff',
@@ -175,7 +175,7 @@ export default function ForgotPasswordScreen() {
                             activeOpacity={0.85}
                             style={{
                                 backgroundColor: ORANGE,
-                                borderRadius: 12,
+                                borderRadius: 4,
                                 paddingVertical: 14,
                                 alignItems: 'center',
                                 opacity: isLoading ? 0.7 : 1,

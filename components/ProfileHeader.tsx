@@ -16,7 +16,7 @@ export default function ProfileHeader() {
     enabled: !!user,
   });
 
-  if (isLoading) return <ActivityIndicator color="#f97316" />;
+  if (isLoading) return <ActivityIndicator color="#f5c518" />;
   if (error) return <Text className="text-red-400 p-4">Error: {error.message}</Text>;
 
   const handleShareProfile = async () => {
@@ -42,7 +42,7 @@ export default function ProfileHeader() {
         />
         <View className="flex-row gap-2">
           <Link href="/profile/edit" asChild>
-            <Pressable className="px-4 py-2 rounded-full border border-surface-border bg-surface-raised">
+            <Pressable style={{ paddingHorizontal: 14, paddingVertical: 8, borderBottomWidth: 2, borderBottomColor: '#f5c518' }}>
               <Text className="text-white font-semibold text-sm">Edit Profile</Text>
             </Pressable>
           </Link>
@@ -63,7 +63,7 @@ export default function ProfileHeader() {
             {profile?.full_name || 'User'}
           </Text>
           {profile?.is_verified && (
-            <Ionicons name="checkmark-circle" size={18} color="#f97316" />
+            <Ionicons name="checkmark-circle" size={18} color="#f5c518" />
           )}
         </View>
         <Text className="text-neutral-400 text-sm">
@@ -124,12 +124,10 @@ const ph = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    paddingHorizontal: 14,
+    paddingHorizontal: 12,
     paddingVertical: 8,
-    borderRadius: 20,
-    backgroundColor: 'rgba(239,68,68,0.1)',
-    borderWidth: 1,
-    borderColor: 'rgba(239,68,68,0.3)',
+    borderBottomWidth: 2,
+    borderBottomColor: '#ef4444',
   },
   logoutText: {
     color: '#ef4444',

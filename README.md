@@ -108,6 +108,7 @@ Contributions are welcome. To contribute:
 4. Open a pull request
 
 ---
+.\ship.ps1 "fix: show login/auth screens full-screen on desktop instead of 3-col layout"
 
 ## License
 

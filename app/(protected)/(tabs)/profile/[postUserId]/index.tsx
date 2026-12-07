@@ -20,7 +20,7 @@ export default function UserProfileScreen() {
   });
 
   if (profileLoading || postsLoading) {
-    return <ActivityIndicator color="#f97316" className="mt-10" />;
+    return <ActivityIndicator color="#f5c518" className="mt-10" />;
   }
 
   return (

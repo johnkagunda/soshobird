@@ -81,7 +81,7 @@ function BannerView({
     >
       <Pressable onPress={handleDismiss} style={styles.inner}>
         <View style={styles.iconWrap}>
-          <Ionicons name={icon} size={20} color="#f97316" />
+          <Ionicons name={icon} size={20} color="#f5c518" />
         </View>
 
         <View style={{ flex: 1 }}>
@@ -177,8 +177,8 @@ const styles = StyleSheet.create({
     paddingVertical: 13,
     paddingHorizontal: 14,
     borderWidth: 1,
-    borderColor: '#f97316',
-    shadowColor: '#f97316',
+    borderColor: '#f5c518',
+    shadowColor: '#f5c518',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.25,
     shadowRadius: 12,
@@ -187,7 +187,7 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: '#f9731622',
+    backgroundColor: '#f5c51822',
     alignItems: 'center',
     justifyContent: 'center',
   },

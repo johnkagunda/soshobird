@@ -137,7 +137,7 @@ export default function PostProfileHeader({ profile: initialProfile }: any) {
             {profile.full_name || 'User'}
           </Text>
           {profile.is_verified && (
-            <Ionicons name="checkmark-circle" size={18} color="#f97316" />
+            <Ionicons name="checkmark-circle" size={18} color="#f5c518" />
           )}
         </View>
         <Text className="text-neutral-400 text-sm">

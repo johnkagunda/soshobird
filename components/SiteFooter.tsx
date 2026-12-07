@@ -9,7 +9,7 @@ import { fetchFooterItems, CATEGORIES, type FooterItem } from '@/services/footer
 
 const BG     = '#0d0d0d';
 const BORDER = '#1e1e1e';
-const ACCENT = '#f97316';
+const ACCENT = '#f5c518';
 const MUTED  = '#6b7280';
 const TEXT   = '#9ca3af';
 

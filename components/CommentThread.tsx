@@ -72,7 +72,7 @@ function ActionRow({
         <Ionicons
           name={liked ? 'heart' : 'heart-outline'}
           size={16}
-          color={liked ? '#f97316' : '#6b7280'}
+          color={liked ? '#f5c518' : '#6b7280'}
         />
         <Text style={{ color: '#6b7280', fontSize: 12 }}>{displayCount}</Text>
       </Pressable>
@@ -197,7 +197,7 @@ function CommentRow({
 
         {/* Reply-to @mention tag */}
         {replyTargetName && (
-          <Text style={{ color: '#f97316', fontSize: 13, marginBottom: 4 }}>
+          <Text style={{ color: '#f5c518', fontSize: 13, marginBottom: 4 }}>
             @{replyTargetName.toLowerCase()}
           </Text>
         )}
@@ -320,7 +320,7 @@ export default function CommentThread({
           style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 10, marginLeft: 46 }}
         >
           <View style={{ width: 20, height: 1.5, backgroundColor: '#374151', borderRadius: 1 }} />
-          <Text style={{ color: '#f97316', fontSize: 13, fontWeight: '600' }}>
+          <Text style={{ color: '#f5c518', fontSize: 13, fontWeight: '600' }}>
             {expanded
               ? 'Hide replies'
               : `${hiddenCount} more repl${hiddenCount === 1 ? 'y' : 'ies'}`}

@@ -40,7 +40,7 @@ function ProfileContent({ userId }: { userId: string }) {
         )}
         ListEmptyComponent={() =>
           isLoading ? (
-            <ActivityIndicator color="#f97316" className="mt-10" />
+            <ActivityIndicator color="#f5c518" className="mt-10" />
           ) : (
             <Text className="text-neutral-500 text-center mt-10">No posts yet.</Text>
           )
