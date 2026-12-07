@@ -10,6 +10,7 @@ import PostListItem from '@/components/PostListItem';
 import { useRef, useState, useCallback, useMemo, useEffect } from 'react';
 import { hideTabBar, showTabBar } from '@/components/AnimatedTabBar';
 import { recordView } from '@/services/views';
+import { useTheme } from '@/providers/ThemeProvider';
 
 export default function PostDetailsScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();

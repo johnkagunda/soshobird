@@ -1,4 +1,4 @@
-import { View, Text, Pressable } from 'react-native';
+import { View, Text, Pressable, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import dayjs from 'dayjs';
 import relativeTime from 'dayjs/plugin/relativeTime';
@@ -7,6 +7,7 @@ import PostMenu from './PostMenu';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { likePost, unlikePost, getUserLike } from '@/services/posts';
 import { useAuth } from '@/providers/AuthProvider';
+import { useTheme } from '@/providers/ThemeProvider';
 import { useState, useEffect } from 'react';
 
 dayjs.extend(relativeTime);
@@ -20,19 +21,18 @@ export default function PostDetails({
 }) {
   const queryClient = useQueryClient();
   const { user } = useAuth();
+  const { colors } = useTheme();
 
   const { data: liked = false } = useQuery({
     queryKey: ['likes', post.id, user?.id],
     queryFn: () => getUserLike(post.id, user!.id),
     enabled: !!user,
-    staleTime: 30_000, // cache for 30s — avoid constant refetches
+    staleTime: 30_000,
   });
 
   const dbCount: number = post.likes_count ?? 0;
   const [optimisticOffset, setOptimisticOffset] = useState(0);
   const [localLiked, setLocalLiked] = useState<boolean | null>(null);
-
-  // localLiked overrides the query result while pending
   const displayLiked = localLiked !== null ? localLiked : liked;
   const displayCount = dbCount + optimisticOffset;
 
@@ -40,29 +40,24 @@ export default function PostDetails({
     mutationFn: () =>
       liked ? unlikePost(post.id, user!.id) : likePost(post.id, user!.id),
     onMutate: async () => {
-      // Cancel any in-flight refetches that would overwrite our optimistic update
       await queryClient.cancelQueries({ queryKey: ['likes', post.id, user?.id] });
       await queryClient.cancelQueries({ queryKey: ['posts', post.id] });
       const prevLiked = liked;
       const prevOffset = optimisticOffset;
-      // Flip liked state and count immediately
       setLocalLiked(!liked);
       setOptimisticOffset(liked ? -1 : 1);
       return { prevLiked, prevOffset };
     },
     onError: (_err, _vars, ctx: any) => {
-      // Roll back on error
       setLocalLiked(ctx?.prevLiked ?? null);
       setOptimisticOffset(ctx?.prevOffset ?? 0);
     },
     onSuccess: () => {
-      // Update the likes cache with the correct value
       queryClient.setQueryData(['likes', post.id, user?.id], !liked);
     },
     onSettled: () => {
       setLocalLiked(null);
       setOptimisticOffset(0);
-      // Only refetch this specific post, not the whole feed
       queryClient.invalidateQueries({ queryKey: ['likes', post.id, user?.id] });
       queryClient.invalidateQueries({ queryKey: ['posts', post.id] });
     },
@@ -71,24 +66,20 @@ export default function PostDetails({
   const isOwnPost = user?.id === post.user_id;
 
   return (
-    <View className="bg-surface p-4 border-b border-surface-border gap-3">
-      {/* Author */}
-      <View className="flex-row items-center gap-3">
+    <View style={{ backgroundColor: colors.bg, padding: 16, borderBottomWidth: 1, borderBottomColor: colors.border, gap: 12 }}>
+      {/* Author row */}
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
         <SupabaseImage
           bucket="avatars"
           path={post.user?.avatar_url}
-          className="w-12 h-12 rounded-full"
+          style={{ width: 48, height: 48, borderRadius: 24 }}
           transform={{ width: 50, height: 50 }}
         />
-        <View className="flex-1">
-          <Text className="text-white font-bold text-base">{post.user?.full_name}</Text>
-          <Text className="text-neutral-400 text-sm">
-            @{(post.user?.username ?? '').toLowerCase()}
-          </Text>
+        <View style={{ flex: 1 }}>
+          <Text style={{ color: colors.text, fontWeight: '700', fontSize: 15 }}>{post.user?.full_name}</Text>
+          <Text style={{ color: colors.muted, fontSize: 13 }}>@{(post.user?.username ?? '').toLowerCase()}</Text>
         </View>
-        <Text className="text-neutral-600 text-xs">{dayjs(post.created_at).fromNow()}</Text>
-
-        {/* Three-dot menu */}
+        <Text style={{ color: colors.muted, fontSize: 12 }}>{dayjs(post.created_at).fromNow()}</Text>
         <PostMenu
           postId={post.id}
           postContent={post.content}
@@ -98,58 +89,61 @@ export default function PostDetails({
         />
       </View>
 
+      {/* Title if present */}
+      {post.title ? (
+        <Text style={{ color: colors.text, fontWeight: '900', fontSize: 20, lineHeight: 26 }}>{post.title}</Text>
+      ) : null}
+
       {/* Content */}
-      <Text className="text-neutral-100 text-base leading-relaxed">{post.content}</Text>
+      <Text style={{ color: colors.text2, fontSize: 16, lineHeight: 24 }}>{post.content}</Text>
 
       {/* Images */}
       {Array.isArray(post.images) && post.images.length > 0 && (
-        <View className="flex-row gap-2">
+        <View style={{ gap: 8 }}>
           {post.images.map((image: string) => (
             <SupabaseImage
               key={image}
               bucket="media"
               path={image}
-              className="w-full aspect-square rounded-xl"
-              transform={{ width: 800, height: 800 }}
+              style={{ width: '100%', aspectRatio: 16 / 9, borderRadius: 8 }}
+              transform={{ width: 800, height: 450 }}
             />
           ))}
         </View>
       )}
 
       {/* Stats */}
-      <View className="flex-row gap-4 py-2 border-t border-b border-surface-border">
-        <Text className="text-neutral-400 text-sm">
-          <Text className="text-white font-semibold">{displayCount}</Text>
+      <View style={{ flexDirection: 'row', gap: 16, paddingVertical: 8, borderTopWidth: 1, borderBottomWidth: 1, borderColor: colors.border }}>
+        <Text style={{ color: colors.muted, fontSize: 13 }}>
+          <Text style={{ color: colors.text, fontWeight: '700' }}>{displayCount}</Text>
           {' likes'}
         </Text>
-        <Text className="text-neutral-400 text-sm">
-          <Text className="text-white font-semibold">
-            {post?.replies_count ?? 0}
-          </Text>
+        <Text style={{ color: colors.muted, fontSize: 13 }}>
+          <Text style={{ color: colors.text, fontWeight: '700' }}>{post?.replies_count ?? 0}</Text>
           {' replies'}
         </Text>
       </View>
 
       {/* Actions */}
-      <View className="flex-row gap-8">
+      <View style={{ flexDirection: 'row', gap: 24 }}>
         <Pressable
-          className="flex-row items-center gap-2"
+          style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}
           disabled={isPending}
           onPress={() => toggleLike()}
         >
           <Ionicons
             name={displayLiked ? 'heart' : 'heart-outline'}
             size={22}
-            color={displayLiked ? '#f5c518' : '#6b7280'}
+            color={displayLiked ? '#f5c518' : colors.muted}
           />
-          <Text className={displayLiked ? 'text-brand font-semibold' : 'text-neutral-400'}>
+          <Text style={{ color: displayLiked ? '#f5c518' : colors.muted, fontWeight: '600' }}>
             {displayLiked ? 'Liked' : 'Like'}
           </Text>
         </Pressable>
 
-        <Pressable className="flex-row items-center gap-2" onPress={onReplyPress}>
-          <Ionicons name="chatbubble-outline" size={22} color="#6b7280" />
-          <Text className="text-neutral-400">Reply</Text>
+        <Pressable style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }} onPress={onReplyPress}>
+          <Ionicons name="chatbubble-outline" size={22} color={colors.muted} />
+          <Text style={{ color: colors.muted }}>Reply</Text>
         </Pressable>
       </View>
     </View>

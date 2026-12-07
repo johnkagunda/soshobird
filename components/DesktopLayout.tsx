@@ -387,12 +387,21 @@ function ExploreCenter({ onOpenPost }: { onOpenPost: (id: string) => void }) {
         </ScrollView>
       </View>
 
-      {/* Posts list — rendered inline in the ScrollView, no nested FlatList */}
       {isLoading
         ? <ActivityIndicator color={ACCENT} style={{ marginTop: 30 }} />
-        : (posts as any[]).map((p: any) => (
-            <FeedCard key={p.id} post={p} onPress={() => onOpenPost(p.id)} />
-          ))
+        : (() => {
+            const rows2: any[][] = [];
+            for (let i = 0; i < (posts as any[]).length; i += 3) rows2.push((posts as any[]).slice(i, i + 3));
+            return rows2.map((row, ri) => (
+              <View key={ri} style={s.gridRow}>
+                {row.map((p: any) => (
+                  <View key={p.id} style={s.gridCell}><GridCard post={p} onPress={() => onOpenPost(p.id)} /></View>
+                ))}
+                {row.length === 2 && <View style={s.gridCell} />}
+                {row.length === 1 && <><View style={s.gridCell} /><View style={s.gridCell} /></>}
+              </View>
+            ));
+          })()
       }
     </ScrollView>
   );
