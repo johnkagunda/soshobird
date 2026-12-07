@@ -34,6 +34,7 @@ import { getPostsByUserId } from '@/services/posts';
 import { recordView } from '@/services/views';
 import SiteFooter from './SiteFooter';
 import FooterAdmin from './FooterAdmin';
+import TopStoriesCarousel from './TopStoriesCarousel';
 
 dayjs.extend(relativeTime);
 
@@ -320,23 +321,20 @@ function HomeCenter({ topic, onOpenPost }: { topic: string; onOpenPost: (id: str
     staleTime: 30_000,
   });
 
-  const hero = (allPosts as any[])[0] ?? null;
-  const rest = (allPosts as any[]).slice(1);
+  const rest = (allPosts as any[]);
   const rows: any[][] = [];
   for (let i = 0; i < rest.length; i += 3) rows.push(rest.slice(i, i + 3));
 
   return (
     <ScrollView style={{ flex: 1 }} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 0 }}>
-      {/* Hero — image left, text right */}
-      {hero && (
-        <>
-          <View style={[s.sectionBar]}><View style={[s.sectionDot, { backgroundColor: ACCENT }]} /><Text style={[s.sectionLabel, { color: ACCENT }]}>TOP STORIES</Text></View>
-          <HeroCard post={hero} onPress={() => onOpenPost(hero.id)} />
-        </>
-      )}
-      {/* 3-col grid */}
+      {/* Top Stories Carousel — top 3 by view count */}
+      <TopStoriesCarousel width={620} />
+
+      {/* Grid label */}
       {rows.length > 0 && (
-        <View style={[s.sectionBar, { marginTop: 12 }]}><Text style={[s.sectionLabel, { color: '#6b7280' }]}>LATEST STORIES</Text></View>
+        <View style={[s.sectionBar, { marginTop: 12 }]}>
+          <Text style={[s.sectionLabel, { color: '#6b7280' }]}>LATEST STORIES</Text>
+        </View>
       )}
       {isLoading
         ? <ActivityIndicator color={ACCENT} style={{ marginTop: 30 }} />

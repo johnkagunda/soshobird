@@ -1,14 +1,13 @@
 /**
- * HomeScreen — newspaper-style feed.
- * First post = full-width hero (image left, big title right on wide / stacked on narrow).
- * Remaining posts = 2-column grid of cards.
+ * HomeScreen — Top Stories carousel + 2-column grid feed.
  */
 import {
   ActivityIndicator, ScrollView, Pressable, Text, View,
   NativeSyntheticEvent, NativeScrollEvent, StyleSheet,
-  RefreshControl, useWindowDimensions,
+  RefreshControl,
 } from 'react-native';
 import PostListItem from '@/components/PostListItem';
+import TopStoriesCarousel from '@/components/TopStoriesCarousel';
 import { useQuery } from '@tanstack/react-query';
 import { fetchPosts } from '@/services/posts';
 import { router } from 'expo-router';
@@ -30,7 +29,6 @@ export default function HomeScreen() {
   const lastScrollY = useRef(0);
   const isTabBarVisible = useRef(true);
   const { isDark, toggle: toggleTheme, colors } = useTheme();
-  const { width } = useWindowDimensions();
 
   const handleScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
     const currentY = e.nativeEvent.contentOffset.y;
@@ -46,13 +44,9 @@ export default function HomeScreen() {
   };
 
   const posts = data ?? [];
-  const hero = posts[0] ?? null;
-  const rest = posts.slice(1);
-
-  // Build rows of 2 for the grid
   const rows: any[][] = [];
-  for (let i = 0; i < rest.length; i += 2) {
-    rows.push(rest.slice(i, i + 2));
+  for (let i = 0; i < posts.length; i += 2) {
+    rows.push(posts.slice(i, i + 2));
   }
 
   return (
@@ -60,11 +54,7 @@ export default function HomeScreen() {
       {/* Header */}
       <View style={[
         styles.header,
-        {
-          paddingTop: insets.top + 12,
-          backgroundColor: colors.bg2,
-          borderBottomColor: colors.border,
-        },
+        { paddingTop: insets.top + 12, backgroundColor: colors.bg2, borderBottomColor: colors.border },
       ]}>
         <Text style={styles.logo}>
           <Text style={{ color: colors.accent }}>Kagunda</Text>
@@ -74,10 +64,7 @@ export default function HomeScreen() {
           <Pressable
             onPress={toggleTheme}
             hitSlop={10}
-            style={{
-              padding: 5, borderRadius: 20,
-              backgroundColor: isDark ? '#1e1e1e' : '#f3f4f6',
-            }}
+            style={{ padding: 5, backgroundColor: isDark ? '#1e1e1e' : '#f3f4f6' }}
           >
             <Ionicons
               name={isDark ? 'sunny-outline' : 'moon-outline'}
@@ -108,30 +95,16 @@ export default function HomeScreen() {
           scrollEventThrottle={16}
           contentContainerStyle={{ paddingBottom: 100 }}
           refreshControl={
-            <RefreshControl
-              refreshing={isRefetching}
-              onRefresh={refetch}
-              tintColor={colors.accent}
-            />
+            <RefreshControl refreshing={isRefetching} onRefresh={refetch} tintColor={colors.accent} />
           }
         >
-          {/* Section label */}
-          {hero && (
-            <View style={[styles.sectionLabel, { borderBottomColor: colors.accent }]}>
-              <View style={[styles.sectionDot, { backgroundColor: colors.accent }]} />
-              <Text style={[styles.sectionText, { color: colors.accent }]}>TOP STORIES</Text>
-            </View>
-          )}
+          {/* Top Stories Carousel — top 3 by view count */}
+          <TopStoriesCarousel />
 
-          {/* Hero post */}
-          {hero && <PostListItem post={hero} variant="hero" />}
-
-          {/* Grid section label */}
-          {rows.length > 0 && (
-            <View style={[styles.sectionLabel, { borderBottomColor: colors.border, marginTop: 8 }]}>
-              <Text style={[styles.sectionText, { color: colors.text2 }]}>LATEST STORIES</Text>
-            </View>
-          )}
+          {/* Latest section label */}
+          <View style={[styles.sectionLabel, { borderBottomColor: colors.border, marginTop: 8 }]}>
+            <Text style={[styles.sectionText, { color: colors.muted }]}>LATEST STORIES</Text>
+          </View>
 
           {/* 2-column grid */}
           {rows.map((row, ri) => (
@@ -141,7 +114,6 @@ export default function HomeScreen() {
                   <PostListItem post={post} variant="card" />
                 </View>
               ))}
-              {/* Fill empty slot if odd */}
               {row.length === 1 && <View style={styles.gridCell} />}
             </View>
           ))}
@@ -167,37 +139,13 @@ const styles = StyleSheet.create({
     paddingBottom: 10,
     borderBottomWidth: 1,
   },
-  logo: {
-    fontSize: 22,
-    fontWeight: '900',
-    letterSpacing: -0.5,
-  },
+  logo: { fontSize: 22, fontWeight: '900', letterSpacing: -0.5 },
   sectionLabel: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    paddingHorizontal: 14,
-    paddingVertical: 8,
-    borderBottomWidth: 2,
-    marginHorizontal: 10,
-    marginTop: 4,
+    flexDirection: 'row', alignItems: 'center', gap: 6,
+    paddingHorizontal: 14, paddingVertical: 8,
+    borderBottomWidth: 1,
   },
-  sectionDot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-  },
-  sectionText: {
-    fontSize: 11,
-    fontWeight: '800',
-    letterSpacing: 1,
-  },
-  gridRow: {
-    flexDirection: 'row',
-    paddingHorizontal: 10,
-    gap: 10,
-  },
-  gridCell: {
-    flex: 1,
-  },
+  sectionText: { fontSize: 11, fontWeight: '800', letterSpacing: 1 },
+  gridRow: { flexDirection: 'row', paddingHorizontal: 10, gap: 10, marginTop: 10 },
+  gridCell: { flex: 1 },
 });

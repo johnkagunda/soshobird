@@ -12,6 +12,9 @@ import { useRouter } from 'expo-router';
 import { useAuth } from '@/providers/AuthProvider';
 import { useTheme } from '@/providers/ThemeProvider';
 import { recordView } from '@/services/views';
+import { Ionicons } from '@expo/vector-icons';
+
+const ADMIN_EMAIL = 'kagundajohn54@gmail.com';
 
 dayjs.extend(relativeTime);
 
@@ -29,6 +32,7 @@ export default function PostListItem({
   const router = useRouter();
   const { user } = useAuth();
   const { colors } = useTheme();
+  const isAdmin = user?.email === ADMIN_EMAIL;
 
   const isOwnPost = user?.id === post.user_id;
   const hasCover = Array.isArray(post.images) && post.images.length > 0;
