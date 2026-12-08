@@ -26,7 +26,7 @@ export const useTheme = () => useContext(ThemeContext);
 const STORAGE_KEY = 'kf_theme';
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [isDark, setIsDark] = useState(true);
+  const [isDark, setIsDark] = useState(false);
 
   // Load saved preference
   useEffect(() => {
@@ -35,9 +35,11 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
         if (Platform.OS === 'web' && typeof localStorage !== 'undefined') {
           const saved = localStorage.getItem(STORAGE_KEY);
           if (saved !== null) setIsDark(saved === 'dark');
+        // No saved preference → stay on light mode (default)
         } else {
           const saved = await AsyncStorage.getItem(STORAGE_KEY);
           if (saved !== null) setIsDark(saved === 'dark');
+        // No saved preference → stay on light mode (default)
         }
       } catch (_) {}
     };
