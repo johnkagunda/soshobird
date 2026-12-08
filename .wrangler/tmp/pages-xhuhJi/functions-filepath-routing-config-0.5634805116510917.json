@@ -1,0 +1,13 @@
+{
+  "routes": [
+    {
+      "routePath": "/posts/:id",
+      "mountPath": "/posts",
+      "method": "GET",
+      "module": [
+        "posts/[id].js:onRequestGet"
+      ]
+    }
+  ],
+  "baseURL": "/"
+}
