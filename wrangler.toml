@@ -1,7 +1,8 @@
-# Cloudflare Pages — build configuration
-# Do NOT add vars here — secrets must stay in the Cloudflare dashboard
-# under Settings > Variables and secrets, never in this file.
+# Cloudflare Pages — build + function configuration
+# Secrets (SUPABASE_URL, SUPABASE_ANON_KEY, SITE_URL, DEFAULT_OG_IMAGE)
+# must be set in Cloudflare dashboard → Settings → Variables and secrets.
 
 name = "kagundaflash"
-compatibility_date = "2024-01-01"
+compatibility_date = "2024-09-23"
+compatibility_flags = ["nodejs_compat"]
 pages_build_output_dir = "dist"
