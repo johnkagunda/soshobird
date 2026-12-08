@@ -11,6 +11,7 @@ import { useFonts } from 'expo-font';
 import { useEffect } from 'react';
 import * as SplashScreen from 'expo-splash-screen';
 import Ionicons from '@expo/vector-icons/Ionicons';
+import Feather from '@expo/vector-icons/Feather';
 import DesktopLayout from '@/components/DesktopLayout';
 import { ThemeProvider, useTheme } from '@/providers/ThemeProvider';
 
@@ -19,7 +20,10 @@ SplashScreen.preventAutoHideAsync();
 const queryClient = new QueryClient();
 
 export default function RootLayout() {
-  const [fontsLoaded] = useFonts({ ...Ionicons.font });
+  const [fontsLoaded] = useFonts({
+    ...Ionicons.font,
+    ...Feather.font,
+  });
 
   useEffect(() => {
     if (fontsLoaded) SplashScreen.hideAsync();
