@@ -1,11 +1,13 @@
 /**
  * SiteFooter — rendered at the bottom of the desktop layout.
  * Reads footer_items from Supabase grouped by category.
- * Clicking any item with a link opens it; items without links are plain text.
+ * Short items (phone/email/social) → Linking.openURL
+ * Long items (About, Policy, Terms etc.) → open /footer-info page
  */
 import { View, Text, Pressable, StyleSheet, Linking } from 'react-native';
 import { useQuery } from '@tanstack/react-query';
 import { fetchFooterItems, CATEGORIES, type FooterItem } from '@/services/footer';
+import { router } from 'expo-router';
 
 const BG     = '#0d0d0d';
 const BORDER = '#1e1e1e';
@@ -22,14 +24,42 @@ function groupBy<T extends { category: string }>(items: T[], key: keyof T): Reco
   }, {} as Record<string, T[]>);
 }
 
+/** Decide how to open a footer item */
+function openFooterItem(item: FooterItem) {
+  const isShortLink =
+    item.link &&
+    (item.link.startsWith('mailto:') ||
+     item.link.startsWith('tel:') ||
+     item.link.startsWith('https://') ||
+     item.link.startsWith('http://')) &&
+    (!item.caption || item.caption.length < 60);
+
+  if (isShortLink) {
+    Linking.openURL(item.link!).catch(() => {});
+    return;
+  }
+  // Open full page for long/policy content
+  router.push({
+    pathname: '/footer-info',
+    params: {
+      title: item.title,
+      caption: item.caption ?? '',
+      category: item.category,
+    },
+  });
+}
+
 function FooterLink({ item }: { item: FooterItem }) {
-  const handlePress = () => {
-    if (item.link) Linking.openURL(item.link).catch(() => {});
-  };
+  const hasAction = !!(item.link || item.caption);
   return (
-    <Pressable onPress={item.link ? handlePress : undefined} style={f.itemWrap}>
-      <Text style={[f.itemText, !!item.link && f.itemLink]}>{item.title}</Text>
-      {item.caption ? <Text style={f.itemCaption}>{item.caption}</Text> : null}
+    <Pressable
+      onPress={hasAction ? () => openFooterItem(item) : undefined}
+      style={f.itemWrap}
+    >
+      <Text style={[f.itemText, hasAction && f.itemLink]}>{item.title}</Text>
+      {item.caption && item.caption.length < 60
+        ? <Text style={f.itemCaption}>{item.caption}</Text>
+        : null}
     </Pressable>
   );
 }

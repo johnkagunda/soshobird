@@ -53,7 +53,7 @@ const TOPICS = [
   'Entertainment','Business','Health','Science','Lifestyle','Opinion',
 ];
 
-type View_ = 'home' | 'explore' | 'notifications' | 'profile' | 'post' | 'new' | 'footer';
+type View_ = 'home' | 'explore' | 'notifications' | 'profile' | 'post' | 'new' | 'footer' | 'login';
 
 // ── Data fetchers ──────────────────────────────────────────
 const fetchTopNews = async () => {
@@ -456,25 +456,137 @@ function NotificationsCenter() {
   );
 }
 
+// ── Login center (shown when unauthenticated user taps Sign In) ────────────
+function LoginCenter() {
+  const { colors } = useTheme();
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [showPw, setShowPw] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
+
+  const handleLogin = async () => {
+    setError('');
+    if (!email || !password) { setError('Enter your email and password.'); return; }
+    setLoading(true);
+    const { error: e } = await supabase.auth.signInWithPassword({ email, password });
+    setLoading(false);
+    if (e) setError(e.message);
+  };
+
+  return (
+    <ScrollView style={{ flex: 1, backgroundColor: colors.bg }} contentContainerStyle={{ padding: 32, paddingBottom: 60, maxWidth: 440, alignSelf: 'center', width: '100%' }}>
+      <Text style={{ color: '#f5c518', fontSize: 28, fontWeight: '900', marginBottom: 4 }}>
+        Kagunda<Text style={{ color: colors.text }}>Flash</Text>
+      </Text>
+      <Text style={{ color: colors.text, fontSize: 22, fontWeight: '800', marginBottom: 4, marginTop: 24 }}>Log in</Text>
+      <Text style={{ color: colors.muted, fontSize: 14, marginBottom: 24 }}>Enter your details to continue.</Text>
+
+      {!!error && (
+        <View style={{ backgroundColor: 'rgba(239,68,68,0.1)', borderWidth: 1, borderColor: '#ef4444', padding: 12, marginBottom: 16 }}>
+          <Text style={{ color: '#ef4444', fontSize: 13 }}>{error}</Text>
+        </View>
+      )}
+
+      <Text style={{ color: colors.text2, fontSize: 13, fontWeight: '600', marginBottom: 6 }}>Email address</Text>
+      <TextInput
+        value={email}
+        onChangeText={setEmail}
+        placeholder="you@example.com"
+        placeholderTextColor={colors.muted}
+        keyboardType="email-address"
+        autoCapitalize="none"
+        style={{ backgroundColor: colors.card, borderBottomWidth: 1, borderBottomColor: colors.border, padding: 12, color: colors.text, fontSize: 15, marginBottom: 14 } as any}
+      />
+
+      <Text style={{ color: colors.text2, fontSize: 13, fontWeight: '600', marginBottom: 6 }}>Password</Text>
+      <View style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: colors.card, borderBottomWidth: 1, borderBottomColor: colors.border, marginBottom: 8 }}>
+        <TextInput
+          value={password}
+          onChangeText={setPassword}
+          placeholder="Your password"
+          placeholderTextColor={colors.muted}
+          secureTextEntry={!showPw}
+          style={{ flex: 1, padding: 12, color: colors.text, fontSize: 15 } as any}
+        />
+        <Pressable onPress={() => setShowPw(v => !v)} style={{ padding: 10 }}>
+          <Ionicons name={showPw ? 'eye-off-outline' : 'eye-outline'} size={18} color={colors.muted} />
+        </Pressable>
+      </View>
+
+      <Pressable onPress={handleLogin} disabled={loading} style={{ backgroundColor: '#f5c518', padding: 14, alignItems: 'center', marginTop: 12, opacity: loading ? 0.6 : 1 }}>
+        <Text style={{ color: '#000', fontWeight: '900', fontSize: 15 }}>{loading ? 'Signing in…' : 'Log In'}</Text>
+      </Pressable>
+
+      <View style={{ flexDirection: 'row', justifyContent: 'center', marginTop: 20, gap: 6 }}>
+        <Text style={{ color: colors.muted, fontSize: 13 }}>Don't have an account?</Text>
+        <Pressable onPress={() => router.push('/(auth)/signup' as any)}>
+          <Text style={{ color: '#f5c518', fontWeight: '700', fontSize: 13 }}>Sign up</Text>
+        </Pressable>
+      </View>
+    </ScrollView>
+  );
+}
+
 // ── Profile center ─────────────────────────────────────────
 function ProfileCenter({ onOpenPost }: { onOpenPost: (id: string) => void }) {
   const s = makeS(useTheme().colors);
+  const { colors } = useTheme();
   const { user } = useAuth();
+  const isAdmin = user?.email === ADMIN_EMAIL;
   const { data: posts = [], isLoading } = useQuery({
     queryKey: ['posts', { user_id: user?.id }],
     queryFn: () => getPostsByUserId(user!.id),
     enabled: !!user,
   });
-  if (!user) return <Text style={{ color: MUTED, padding: 20 }}>Sign in to view your profile.</Text>;
+
+  if (!user) return null; // LoginCenter handles this case via 'login' view
+
   return (
-    <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 60 }}>
+    <ScrollView style={{ flex: 1, backgroundColor: colors.bg }} contentContainerStyle={{ paddingBottom: 60 }}>
       <ProfileHeader />
-      <View style={s.feedDivider}><Text style={s.feedDividerText}>YOUR STORIES</Text></View>
+      <View style={[s.sectionBar, { marginTop: 8 }]}>
+        <Text style={[s.sectionLabel, { color: colors.muted }]}>YOUR STORIES</Text>
+      </View>
       {isLoading
         ? <ActivityIndicator color={ACCENT} style={{ marginTop: 30 }} />
         : (posts as any[]).length === 0
-          ? <Text style={{ color: MUTED, textAlign: 'center', marginTop: 40 }}>No stories yet.</Text>
-          : (posts as any[]).map((p: any) => <FeedCard key={p.id} post={p} onPress={() => onOpenPost(p.id)} />)
+          ? <Text style={{ color: colors.muted, textAlign: 'center', marginTop: 40 }}>No stories yet.</Text>
+          : (() => {
+              const rows: any[][] = [];
+              for (let i = 0; i < (posts as any[]).length; i += 3) rows.push((posts as any[]).slice(i, i + 3));
+              return rows.map((row, ri) => (
+                <View key={ri} style={s.gridRow}>
+                  {row.map((p: any) => (
+                    <View key={p.id} style={s.gridCell}>
+                      <Pressable style={s.gridCard} onPress={() => onOpenPost(p.id)}>
+                        {Array.isArray(p.images) && p.images.length > 0
+                          ? <SupabaseImage bucket="media" path={p.images[0]} style={s.gridCover} transform={{ width: 500, height: 300 }} />
+                          : <View style={s.gridCoverEmpty} />
+                        }
+                        <View style={s.gridBody}>
+                          {p.topic ? <Text style={s.gridTopic}>{p.topic.toUpperCase()}</Text> : null}
+                          <Text style={s.gridTitle} numberOfLines={3}>{p.title ?? p.content}</Text>
+                          <View style={s.gridMeta}>
+                            <Text style={s.gridAuthor} numberOfLines={1}>{dayjs(p.created_at).fromNow(true)}</Text>
+                            {/* View count — admin only */}
+                            {isAdmin && (p.views_count ?? 0) > 0 && (
+                              <>
+                                <Text style={s.gridDot}>·</Text>
+                                <Ionicons name="eye-outline" size={11} color={colors.muted} />
+                                <Text style={s.gridTime}>{p.views_count} views</Text>
+                              </>
+                            )}
+                          </View>
+                        </View>
+                      </Pressable>
+                    </View>
+                  ))}
+                  {row.length === 2 && <View style={s.gridCell} />}
+                  {row.length === 1 && <><View style={s.gridCell} /><View style={s.gridCell} /></>}
+                </View>
+              ));
+            })()
       }
     </ScrollView>
   );
@@ -508,12 +620,15 @@ function LeftSidebar({ activeView, setActiveView, onNewStory }: {
   const { user } = useAuth();
   const isAdmin = user?.email === ADMIN_EMAIL;
 
-  const NAV = [
-    { label: 'Home',          icon: 'home',  view: 'home' },
+  const NAV: { label: string; icon: keyof typeof Feather.glyphMap; view: View_ }[] = [
+    { label: 'Home',          icon: 'home',    view: 'home' },
     { label: 'Explore',       icon: 'compass', view: 'explore' },
-    { label: 'Notifications', icon: 'bell',  view: 'notifications' },
-    { label: 'Profile',       icon: 'user',  view: 'profile' },
-  ] as const;
+    // Hide notifications for unauthenticated users
+    ...(user ? [{ label: 'Notifications', icon: 'bell' as keyof typeof Feather.glyphMap, view: 'notifications' as View_ }] : []),
+    user
+      ? { label: 'Profile', icon: 'user'    as keyof typeof Feather.glyphMap, view: 'profile' as View_ }
+      : { label: 'Sign In', icon: 'log-in'  as keyof typeof Feather.glyphMap, view: 'login'   as View_ },
+  ];
 
   const { data: latestPosts = [] } = useQuery({ queryKey: ['latest-small'], queryFn: fetchLatestSmall, staleTime: 30_000 });
 

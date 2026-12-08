@@ -28,7 +28,10 @@ export default function TabsLayout() {
           },
         }}
       />
-      <Tabs.Screen name="notifications" />
+      <Tabs.Screen
+        name="notifications"
+        options={{ href: user ? undefined : null }}
+      />
       <Tabs.Screen name="profile" />
     </Tabs>
   );

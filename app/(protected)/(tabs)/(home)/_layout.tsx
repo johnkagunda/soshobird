@@ -8,10 +8,7 @@ export default function HomeLayout() {
        }} />
       <Stack.Screen
         name='posts/[id]'
-        options={{
-          title: 'Post',
-          headerBackButtonDisplayMode: 'generic',
-        }}
+        options={{ headerShown: false }}
       />
       <Stack.Screen name='search' options={{ headerShown: false }} />
     </Stack>

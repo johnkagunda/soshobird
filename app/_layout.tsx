@@ -92,6 +92,10 @@ function RootStack() {
       <Stack.Screen name="(auth)" />
       <Stack.Screen name="(protected)" />
       <Stack.Screen name="auth" />
+      <Stack.Screen
+        name="footer-info"
+        options={{ headerShown: false, animation: 'slide_from_bottom' }}
+      />
       <Stack.Screen name="+not-found" />
     </Stack>
   );

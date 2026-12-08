@@ -30,6 +30,21 @@ export const fetchTrendingPosts = async (limit = 20) => {
   return data;
 };
 
+/** Fetch 3 related posts by topic, excluding the current post */
+export const fetchRelatedPosts = async (topic: string | null, excludeId: string) => {
+  if (!topic) return [];
+  const { data } = await supabase
+    .from('posts')
+    .select('id, title, topic, images, created_at, views_count, user:profiles(full_name, avatar_url)')
+    .eq('topic', topic)
+    .neq('id', excludeId)
+    .is('parent_id', null)
+    .not('title', 'is', null)
+    .order('views_count', { ascending: false })
+    .limit(3);
+  return data ?? [];
+};
+
 export const createPost = async (newPost: PostInput) => {
   const { data } = await supabase
     .from('posts')

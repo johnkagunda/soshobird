@@ -9,6 +9,7 @@ import {
 import { Ionicons, Feather } from '@expo/vector-icons';
 import { useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { router } from 'expo-router';
 import { fetchFooterItems, CATEGORIES, type FooterItem } from '@/services/footer';
 
 const BG     = '#111111';
@@ -79,20 +80,48 @@ export default function MobileMenu() {
                 <View key={key} style={m.section}>
                   <Text style={m.sectionTitle}>{label.toUpperCase()}</Text>
                   <View style={m.sectionDivider} />
-                  {col.map(item => (
-                    <Pressable
-                      key={item.id}
-                      style={m.item}
-                      onPress={() => {
-                        if (item.link) Linking.openURL(item.link).catch(() => {});
-                        else closeMenu();
-                      }}
-                    >
-                      <Text style={[m.itemText, !!item.link && { color: '#fff' }]}>{item.title}</Text>
-                      {item.caption ? <Text style={m.itemCaption}>{item.caption}</Text> : null}
-                      {item.link ? <Feather name="external-link" size={12} color={MUTED} style={{ marginLeft: 4 }} /> : null}
-                    </Pressable>
-                  ))}
+                  {col.map(item => {
+                    const isShortLink =
+                      item.link &&
+                      (item.link.startsWith('mailto:') ||
+                       item.link.startsWith('tel:') ||
+                       item.link.startsWith('https://') ||
+                       item.link.startsWith('http://')) &&
+                      (!item.caption || item.caption.length < 60);
+
+                    const handlePress = () => {
+                      if (isShortLink) {
+                        Linking.openURL(item.link!).catch(() => {});
+                        closeMenu();
+                      } else if (item.link || item.caption) {
+                        closeMenu();
+                        router.push({
+                          pathname: '/footer-info',
+                          params: {
+                            title: item.title,
+                            caption: item.caption ?? '',
+                            category: item.category,
+                          },
+                        });
+                      } else {
+                        closeMenu();
+                      }
+                    };
+
+                    return (
+                      <Pressable key={item.id} style={m.item} onPress={handlePress}>
+                        <Text style={[m.itemText, (item.link || item.caption) ? { color: '#fff' } : {}]}>
+                          {item.title}
+                        </Text>
+                        {item.caption && item.caption.length < 60
+                          ? <Text style={m.itemCaption}>{item.caption}</Text>
+                          : null}
+                        {(item.link || (item.caption && item.caption.length >= 60))
+                          ? <Feather name="chevron-right" size={12} color={MUTED} style={{ marginLeft: 4 }} />
+                          : null}
+                      </Pressable>
+                    );
+                  })}
                 </View>
               );
             })}

@@ -11,6 +11,7 @@ import { supabase } from '@/lib/supabase';
 import { router } from 'expo-router';
 import PostListItem from '@/components/PostListItem';
 import { hideTabBar, showTabBar } from '@/components/AnimatedTabBar';
+import { useTheme } from '@/providers/ThemeProvider';
 
 async function searchPosts(query: string) {
   if (!query.trim()) return [];
@@ -28,6 +29,7 @@ async function searchPosts(query: string) {
 export default function SearchScreen() {
   const [query, setQuery] = useState('');
   const insets = useSafeAreaInsets();
+  const { colors } = useTheme();
   const lastY = useRef(0);
   const tabVisible = useRef(true);
 
@@ -49,33 +51,35 @@ export default function SearchScreen() {
   const hasQuery = query.trim().length > 0;
 
   return (
-    <View style={{ flex: 1, backgroundColor: '#0f0f0f' }}>
+    <View style={{ flex: 1, backgroundColor: colors.bg }}>
       {/* Search bar */}
       <View style={{
         flexDirection: 'row', alignItems: 'center', gap: 8,
         paddingHorizontal: 12, paddingTop: insets.top + 12,
-        paddingBottom: 8, backgroundColor: '#0f0f0f',
+        paddingBottom: 8, backgroundColor: colors.bg2,
+        borderBottomWidth: 1, borderBottomColor: colors.border,
       }}>
         <Pressable onPress={() => router.back()} hitSlop={8}>
-          <Ionicons name="chevron-back" size={26} color="#fff" />
+          <Ionicons name="chevron-back" size={26} color={colors.text} />
         </Pressable>
         <View style={{
           flex: 1, flexDirection: 'row', alignItems: 'center',
-          backgroundColor: '#1a1a1a', borderRadius: 12,
+          backgroundColor: colors.card,
+          borderBottomWidth: 1, borderBottomColor: colors.border,
           paddingHorizontal: 12, paddingVertical: 10, gap: 8,
         }}>
-          <Ionicons name="search" size={18} color="#6b7280" />
+          <Ionicons name="search" size={18} color={colors.muted} />
           <TextInput
             value={query}
             onChangeText={setQuery}
             placeholder="Search stories…"
-            placeholderTextColor="#6b7280"
+            placeholderTextColor={colors.muted}
             autoFocus
-            style={{ flex: 1, color: '#fff', fontSize: 15 }}
+            style={{ flex: 1, color: colors.text, fontSize: 15 }}
           />
           {query.length > 0 && (
             <Pressable onPress={() => setQuery('')} hitSlop={8}>
-              <Ionicons name="close-circle" size={18} color="#6b7280" />
+              <Ionicons name="close-circle" size={18} color={colors.muted} />
             </Pressable>
           )}
         </View>
@@ -84,14 +88,14 @@ export default function SearchScreen() {
       {/* Results */}
       {!hasQuery ? (
         <View style={{ alignItems: 'center', marginTop: 64, gap: 12 }}>
-          <Ionicons name="search-outline" size={52} color="#2a2a2a" />
-          <Text style={{ color: '#6b7280', fontSize: 15 }}>Search for stories</Text>
+          <Ionicons name="search-outline" size={52} color={colors.border} />
+          <Text style={{ color: colors.muted, fontSize: 15 }}>Search for stories</Text>
         </View>
       ) : isFetching ? (
         <ActivityIndicator color="#f5c518" style={{ marginTop: 40 }} />
       ) : posts.length === 0 ? (
         <View style={{ alignItems: 'center', marginTop: 60 }}>
-          <Text style={{ color: '#6b7280', fontSize: 15 }}>No stories found for "{query}"</Text>
+          <Text style={{ color: colors.muted, fontSize: 15 }}>No stories found for "{query}"</Text>
         </View>
       ) : (
         <FlatList
@@ -100,7 +104,7 @@ export default function SearchScreen() {
           showsVerticalScrollIndicator={false}
           onScroll={handleScroll}
           scrollEventThrottle={16}
-          contentContainerStyle={{ paddingBottom: 100 }}
+          contentContainerStyle={{ paddingBottom: 100, backgroundColor: colors.bg }}
           renderItem={({ item, index }) => (
             <PostListItem post={item} isLastInGroup={index === posts.length - 1} />
           )}
